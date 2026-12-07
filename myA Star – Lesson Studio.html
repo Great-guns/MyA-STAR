@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>myA Star – Lesson Studio</title>
+<style>
+:root{--bg:#f4f0ff;--card:#fff;--ink:#1e1b4b;--mut:#4b4780;--line:#d9d6f5;--ok:#15803d;--okb:#dcfce7;--bad:#b91c1c;--badb:#fee2e2;--acc:#2563eb;--gold:#fef3c7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14122e;--card:#1f1c45;--ink:#eeedff;--mut:#b9b6e8;--line:#3a3670;--ok:#4ade80;--okb:#12351f;--bad:#fca5a5;--badb:#3d1519;--acc:#7aa2ff;--gold:#3b3010}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:16px 20px;background:linear-gradient(135deg,#16a34a,#dc2626);color:#fff}
+header h1{margin:0;font-size:1.3rem}header p{margin:2px 0 0;opacity:.92;font-size:.9rem}
+.wrap{display:flex;gap:16px;padding:16px;max-width:1100px;margin:auto;flex-wrap:wrap}
+nav{flex:0 0 220px;display:flex;flex-direction:column;gap:8px}
+nav button{text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+nav button.on{border-color:var(--acc);background:var(--gold)}
+nav .soon{opacity:.55;font-size:.82rem;padding:6px 4px}
+main{flex:1 1 480px;min-width:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+h2{margin:.2em 0 .4em}h3{margin:.2em 0 .4em}
+.f{background:var(--gold);border-left:5px solid #f59e0b;padding:8px 12px;border-radius:8px;font-family:ui-monospace,monospace;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+button.b{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:9px 14px;font:inherit;cursor:pointer;margin:3px 3px 3px 0}
+button.b.g{background:var(--ok);color:#fff}button.b.o{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.tools button{font-size:.88rem}
+.eq{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;font-weight:700}
+.eq div{padding:8px 14px;border-radius:12px;background:var(--bg);border:2px solid var(--line);min-width:120px;text-align:center}
+.bar{height:10px;border-radius:6px;margin-top:6px;transition:width .5s}
+svg text{fill:var(--ink)}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:none;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));-webkit-user-select:none;user-select:none}
+#lock .in{max-width:860px;margin:auto}
+#frz{position:fixed;inset:0;z-index:60;background:rgba(10,8,40,.96);color:#fff;display:none;align-items:center;justify-content:center;text-align:center;padding:24px}
+.q{margin-bottom:16px}.q .t{font-weight:700}
+.j{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin:4px 0}
+select,input{font:inherit;padding:7px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.row input{max-width:170px}
+.ok{background:var(--okb);color:var(--ok);padding:4px 8px;border-radius:8px;margin:3px 0}
+.no{background:var(--badb);color:var(--bad);padding:4px 8px;border-radius:8px;margin:3px 0}
+.sol{background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:.93rem}
+.sol ol{margin:4px 0 4px 18px;padding:0}
+.hd{font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+:root{--bg:#e8f6ff;--card:#fffdf6;--ink:#2b2250;--mut:#5b5486;--line:#bfe0f5;--acc:#2f7bff;--gold:#fff1b8;--ok:#118a3e;--okb:#d8f8e2;--bad:#c62828;--badb:#ffe0e0;--s1:#8fd0ff;--s2:#e9f7ff;--d3:rgba(43,34,80,.22);--cl:rgba(255,255,255,.9)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:#1d1850;--s2:#2d2670;--d3:rgba(0,0,0,.5);--card:#2a2562;--line:#4a4390;--cl:rgba(255,255,255,.08)}}
+body{font-family:"Fredoka","Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;background:radial-gradient(circle at 12% 6%,var(--cl) 0 55px,transparent 57px),radial-gradient(circle at 20% 7%,var(--cl) 0 40px,transparent 42px),radial-gradient(circle at 85% 12%,var(--cl) 0 75px,transparent 77px),linear-gradient(var(--s1),var(--s2));background-attachment:fixed;min-height:100vh}
+#nav{display:none}.wrap{padding-top:22px}
+.card{border-radius:28px;background:linear-gradient(180deg,color-mix(in srgb,var(--card),#fff 35%),var(--card));border:3px solid #fff;box-shadow:0 8px 0 var(--d3),0 22px 34px -12px var(--d3);transition:transform .2s}.card:hover{transform:translateY(-3px)}
+h2,h3{text-shadow:0 2px 0 rgba(255,255,255,.5)}
+button.b{background:linear-gradient(180deg,#6aa9ff,var(--acc));border-radius:18px;border:0;border-bottom:6px solid #1a4fb3;box-shadow:0 6px 12px var(--d3),inset 0 2px 0 rgba(255,255,255,.55);font-family:inherit;font-weight:600;padding:10px 18px;transition:transform .12s}button.b:hover{transform:translateY(-2px)}button.b:active{transform:translateY(4px);border-bottom-width:2px}
+button.b.g{background:linear-gradient(180deg,#6fe898,#16a34a);border-bottom-color:#0b6b2d}
+button.b.o{background:linear-gradient(180deg,color-mix(in srgb,var(--card),#fff 40%),var(--card));color:var(--ink);border:2px solid var(--line);border-bottom:6px solid var(--line)}
+select,input,textarea{border-radius:14px;border:3px solid var(--line);box-shadow:inset 0 3px 0 var(--d3)}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(47,123,255,.25)}
+th{background:var(--gold);color:var(--ink)}.f{border-radius:18px;border-left-width:8px}.ok,.no,.sol{border-radius:14px}
+.bar{height:14px;border-radius:10px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.45)}
+.eq div{border-radius:20px;border:3px solid #fff;background:linear-gradient(180deg,color-mix(in srgb,var(--card),#fff 30%),var(--gold));box-shadow:0 6px 0 var(--d3)}
+.rib{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:linear-gradient(180deg,#ff8a55,#e8452a);border-bottom:6px solid #a8281a;box-shadow:0 10px 18px var(--d3);color:#fff}
+.brand{font-size:1.5rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.logo{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffb02e 60%,#d67300);box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:1.2rem}
+.rl{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.rb{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.2);border:0;border-bottom:4px solid rgba(0,0,0,.28);border-radius:14px;padding:8px 14px;cursor:pointer;display:inline-block;transition:transform .12s}.rb:hover{background:rgba(255,255,255,.34);transform:translateY(-2px)}
+.dd{position:relative}
+.mn{display:none;position:absolute;right:0;top:100%;margin-top:8px;min-width:270px;max-height:70vh;overflow:auto;background:var(--card);color:var(--ink);border:3px solid #fff;border-radius:20px;box-shadow:0 8px 0 var(--d3),0 24px 40px var(--d3);padding:8px;z-index:45}.dd.open .mn{display:block}
+.mn a{display:block;padding:8px 12px;border-radius:12px;cursor:pointer}.mn a:hover{background:var(--gold)}
+.mh{font-weight:700;font-size:.78rem;text-transform:uppercase;color:var(--mut);padding:6px 12px 2px}
+.pr{display:flex;align-items:center;gap:6px;padding:4px 8px;justify-content:space-between;font-size:.92rem}.pr span{flex:1}.pr button{border:0;border-bottom:3px solid #1a4fb3;background:var(--acc);color:#fff;border-radius:10px;padding:4px 10px;cursor:pointer;font:inherit}
+@media(max-width:700px){.dd{position:static}.mn{left:8px;right:8px;min-width:0}.rl{margin-left:0}}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.hero h1{font-size:2.1rem;margin:0}
+.mas{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-12px)}}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.st{border-radius:24px;padding:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--card),#fff 30%),var(--gold));border:3px solid #fff;box-shadow:0 7px 0 var(--d3);transition:transform .2s}.st:hover{transform:translateY(-6px) rotate(-1deg)}.big{font-size:2rem}
+.scene{perspective:700px;width:120px;height:120px;margin:30px}
+.cube{position:relative;width:120px;height:120px;transform-style:preserve-3d;animation:spin 10s linear infinite}
+.cube div{position:absolute;width:120px;height:120px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;border-radius:16px;border:3px solid rgba(255,255,255,.65);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.f1{transform:translateZ(60px);background:linear-gradient(135deg,#4ade80,#16a34a)}.f2{transform:rotateY(90deg) translateZ(60px);background:linear-gradient(135deg,#6aa9ff,#2563eb)}.f3{transform:rotateY(180deg) translateZ(60px);background:linear-gradient(135deg,#ff8a8a,#dc2626)}.f4{transform:rotateY(-90deg) translateZ(60px);background:linear-gradient(135deg,#ffd166,#f59e0b)}.f5{transform:rotateX(90deg) translateZ(60px);background:linear-gradient(135deg,#c4a1ff,#7c3aed)}.f6{transform:rotateX(-90deg) translateZ(60px);background:linear-gradient(135deg,#7dd3fc,#0ea5e9)}
+@keyframes spin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.chip{background:linear-gradient(180deg,#8ee4a8,#16a34a);color:#fff;border-radius:999px;padding:2px 12px;font-weight:600;font-size:.8rem;border-bottom:3px solid #0b6b2d}.syn{background:var(--gold);border-radius:16px;padding:8px 12px;margin-bottom:10px;font-size:.92rem}.stc{font-weight:700;text-align:center}
+</style><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet"></head><body>
+<div class="rib" id="rib"></div><header style="display:none"><h1>myA Star – Lesson Studio</h1><p>Learn → explore → attempt in a frozen exam window → see every mistake and the full worked solution</p></header>
+<div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
+
+<div id="lock"><div class="in" id="lockin"></div></div>
+<div id="frz"><div><h2>Attempt frozen</h2><p id="fm">You left the exam window. Your answers are kept, but this is recorded.<br>Return to fullscreen to continue.</p><button class="b" onclick="resume()">Return to attempt</button></div></div>
+
+<script>
+const ACCTS=["Bank","Cash","Capital","Drawings","Equipment","Inventory","Payables","Purchases","Receivables","Rent expense","Sales","Bank charges","Insurance","Suspense","Depreciation expense","Accumulated depreciation","Accruals","Prepayments","Irrecoverable debts","Appropriation account","Current account Ana","Current account Ben","Goodwill","Revaluation account","Capital Ana","Capital Ben","Capital Cara","Ordinary share capital","Share premium","Retained earnings","Dividends payable","Loan","Manufacturing account","Finished goods","Raw materials","Income statement","Provision for unrealised profit"];
+const money=n=>"$"+Number(n).toLocaleString();
+
+const LESSONS=[
+{id:"l1",t:"1. The Accounting Equation",tool:"eq",
+body:`<h2>The Accounting Equation</h2>
+<p>Every business owns things (<b>assets</b>) and those things are paid for by someone: the owner (<b>capital</b>) or outsiders (<b>liabilities</b>). So the two sides must always be equal.</p>
+<div class="f">Assets = Capital + Liabilities &nbsp;|&nbsp; Capital = Assets − Liabilities</div>
+<h3>Classification</h3>
+<table><tr><th>Type</th><th>Meaning</th><th>Examples</th></tr>
+<tr><td>Non-current asset</td><td>Kept more than 12 months, not for resale</td><td>Equipment, premises, vehicles</td></tr>
+<tr><td>Current asset</td><td>Turns into cash within 12 months</td><td>Inventory, receivables, bank, cash</td></tr>
+<tr><td>Liability</td><td>Amount the business owes</td><td>Payables, loan, overdraft</td></tr>
+<tr><td>Capital</td><td>Owner’s investment plus profit less drawings</td><td>Capital, retained profit</td></tr></table>
+<h3>Why it always balances</h3>
+<p>Each transaction has two effects. Buying equipment on credit raises an asset and raises a liability by the same amount. Use the tool below to prove it to yourself.</p>`,
+qs:[
+{k:"n",p:"Find the missing figure in each case.",items:[
+{l:"A. Assets $48,000, Liabilities $15,000. Capital = ?",a:33000,st:["Rearrange: Capital = Assets − Liabilities.","48,000 − 15,000 = 33,000."]},
+{l:"B. Capital $20,000, Liabilities $8,500. Assets = ?",a:28500,st:["Assets = Capital + Liabilities.","20,000 + 8,500 = 28,500."]},
+{l:"C. Assets $60,000, Capital $35,000. Liabilities = ?",a:25000,st:["Liabilities = Assets − Capital.","60,000 − 35,000 = 25,000."]}]},
+{k:"j",p:"Ali starts a business. Record the journal entries: (a) Ali pays $10,000 into the business bank account. (b) The business buys equipment for $3,000 on credit from Tech Ltd. (c) The business pays Tech Ltd $1,000 from the bank.",
+e:[["Dr","Bank",10000],["Cr","Capital",10000],["Dr","Equipment",3000],["Cr","Payables",3000],["Dr","Payables",1000],["Cr","Bank",1000]],
+st:["(a) Bank (asset) rises → Debit Bank. Owner’s capital rises → Credit Capital. $10,000.","(b) Equipment (asset) rises → Debit Equipment. We owe Tech Ltd → Credit Payables. $3,000.","(c) Paying reduces the liability → Debit Payables. Bank (asset) falls → Credit Bank. $1,000.","Check: total Dr = 14,000 = total Cr 14,000. Net position: Assets 12,000 (Bank 9,000 + Equip 3,000) = Capital 10,000 + Payables 2,000."]}]},
+
+{id:"l2",t:"2. Double Entry & Ledgers",tool:"rules",
+body:`<h2>Double Entry & Ledger Accounts</h2>
+<p>Every transaction is recorded twice: once as a <b>debit</b> (left) and once as a <b>credit</b> (right) for the same amount.</p>
+<div class="f">Debit: Assets ↑, Expenses ↑, Drawings ↑ &nbsp;|&nbsp; Credit: Liabilities ↑, Capital ↑, Income ↑</div>
+<p>Memory aid: <b>DEAD CLIC</b> = Debit Expenses, Assets, Drawings; Credit Liabilities, Income, Capital. An account that <i>decreases</i> uses the opposite side.</p>
+<h3>Steps for any transaction</h3>
+<ol><li>Identify the two accounts affected.</li><li>Decide the type of each (asset, liability, capital, income, expense).</li><li>Does each go up or down?</li><li>Apply the rule: up on its normal side, down on the other.</li></ol>
+<h3>Balancing a ledger account</h3>
+<p>Total both sides, find the difference, put it on the smaller side as “balance c/d”, then bring it down on the opposite side as “balance b/d”.</p>
+<h3>Trial balance</h3>
+<p>List every closing balance. Total debits must equal total credits. It proves arithmetical accuracy only, not that every entry is right.</p>`,
+qs:[
+{k:"j",p:"Record journal entries: (a) Bought goods for $400 cash. (b) Sold goods on credit to Sam for $900. (c) Paid rent of $200 in cash. (d) Sam paid $500 by bank transfer.",
+e:[["Dr","Purchases",400],["Cr","Cash",400],["Dr","Receivables",900],["Cr","Sales",900],["Dr","Rent expense",200],["Cr","Cash",200],["Dr","Bank",500],["Cr","Receivables",500]],
+st:["(a) Purchases is an expense → Debit. Cash (asset) falls → Credit.","(b) Sam owes us: Receivables (asset) rises → Debit. Sales is income → Credit.","(c) Rent is an expense → Debit. Cash falls → Credit.","(d) Bank rises → Debit. Sam owes less: Receivables falls → Credit.","Every line has an equal Dr and Cr, so the total is balanced."]},
+{k:"n",p:"Cash account: opening balance $1,000 (debit). Receipts $400 and $600. Payments $250 and $300.",items:[
+{l:"A. Total of the debit side before balancing",a:2000,st:["Debit side = opening 1,000 + 400 + 600 = 2,000."]},
+{l:"B. Balance c/d (carried down)",a:1450,st:["Credit side = 250 + 300 = 550.","Balance = 2,000 − 550 = 1,450. Written on the credit side as balance c/d, then brought down on the debit side as b/d."]},
+{l:"C. Trial balance: Dr Cash 1,450; Equipment 3,000; Purchases 800. Cr Capital 4,000; Payables 1,250. Total debits = ?",a:5250,st:["1,450 + 3,000 + 800 = 5,250.","Credits: 4,000 + 1,250 = 5,250, so the trial balance agrees."]}]}]},
+{id:"l3",t:"3. Verification: Errors & Bank Reconciliation",tool:"bank",
+body:`<h2>Verification of Accounting Records</h2>
+<p>A balanced trial balance does not prove the books are right. Some errors leave it balanced, others do not.</p>
+<table><tr><th>Error</th><th>Meaning</th><th>Trial balance?</th></tr>
+<tr><td>Omission</td><td>Transaction left out completely</td><td>Still balances</td></tr>
+<tr><td>Commission</td><td>Right type of account, wrong account</td><td>Still balances</td></tr>
+<tr><td>Principle</td><td>Wrong class of account (e.g. asset treated as expense)</td><td>Still balances</td></tr>
+<tr><td>Original entry</td><td>Wrong amount used on both sides</td><td>Still balances</td></tr>
+<tr><td>Reversal</td><td>Dr and Cr sides swapped</td><td>Still balances</td></tr>
+<tr><td>Compensating</td><td>Two errors cancel each other</td><td>Still balances</td></tr>
+<tr><td>One-sided entry</td><td>Only a debit or only a credit posted</td><td>Does not balance</td></tr></table>
+<h3>Suspense account</h3>
+<p>If the trial balance differs, the difference goes to a <b>suspense account</b> so it can balance. When the error is found, clear the suspense account with the correcting entry.</p>
+<h3>Bank reconciliation</h3>
+<p>The cash book and the bank statement differ for two reasons:</p>
+<div class="f">1. Items on the statement, not yet in the cash book (charges, standing orders): update the CASH BOOK.<br>2. Timing items (unpresented cheques, uncredited lodgements): adjust the STATEMENT balance in the reconciliation.</div>
+<p>After both steps, the updated cash book balance and the reconciled statement balance must agree.</p>`,
+qs:[
+{k:"j",p:"Record the correcting journal entries: (a) Bank charges of $40 shown on the statement were not in the cash book. (b) A standing order of $60 for insurance was not in the cash book. (c) Equipment costing $500 was wrongly debited to Purchases. (d) The trial balance was short on the debit side by $90 and a suspense account was opened. The error was a rent payment of $90 credited to Bank but never debited.",
+e:[["Dr","Bank charges",40],["Cr","Bank",40],["Dr","Insurance",60],["Cr","Bank",60],["Dr","Equipment",500],["Cr","Purchases",500],["Dr","Rent expense",90],["Cr","Suspense",90]],
+st:["(a) Charges are an expense → Debit Bank charges; the bank balance falls → Credit Bank.","(b) Insurance is an expense → Debit Insurance; Credit Bank.","(c) An error of principle: equipment is an asset, not a purchase. Debit Equipment to put it in the right class, Credit Purchases to remove it.","(d) The credit to Bank was posted but the debit was missed. Suspense was debited to balance the trial balance, so credit Suspense to clear it and debit Rent expense with the missing debit.","Each pair has equal Dr and Cr, so every correction is balanced."]},
+{k:"n",p:"Bank reconciliation. Cash book balance $1,500 (debit). The statement shows bank charges $50 and a direct debit $90, neither in the cash book. Unpresented cheques total $400 and a lodgement of $230 has not yet been credited by the bank.",items:[
+{l:"A. Updated cash book balance",a:1360,st:["Start with 1,500.","Deduct bank charges 50 and direct debit 90: 1,500 − 50 − 90 = 1,360."]},
+{l:"B. Balance on the bank statement",a:1530,st:["Work backwards: updated cash book 1,360 = statement balance − unpresented cheques + uncredited lodgement.","1,360 = S − 400 + 230, so S = 1,360 + 400 − 230 = 1,530."]},
+{l:"C. Different case: statement balance $2,000, unpresented cheques $300, uncredited lodgement $150. Updated cash book balance = ?",a:1850,st:["Reconciled balance = statement − unpresented cheques + uncredited lodgement.","2,000 − 300 + 150 = 1,850, and this must equal the updated cash book."]}]}]},
+{id:"l4",t:"4. Adjustments: Depreciation, Accruals",tool:"dep",
+body:`<h2>Year-End Adjustments</h2>
+<p>Profit must match each expense and income to the period it belongs to (the <b>matching principle</b>), not to when cash moved. Four adjustments do this.</p>
+<table><tr><th>Adjustment</th><th>Why</th><th>Entry</th></tr>
+<tr><td>Depreciation</td><td>Asset’s cost spread over its useful life</td><td>Dr Depreciation expense, Cr Accumulated depreciation</td></tr>
+<tr><td>Accrual</td><td>Expense used but not yet paid</td><td>Dr Expense, Cr Accruals</td></tr>
+<tr><td>Prepayment</td><td>Paid in advance for next period</td><td>Dr Prepayments, Cr Expense</td></tr>
+<tr><td>Irrecoverable debt</td><td>Customer will never pay</td><td>Dr Irrecoverable debts, Cr Receivables</td></tr></table>
+<h3>Depreciation methods</h3>
+<div class="f">Straight line = (Cost − Residual value) ÷ Useful life<br>Reducing balance = Rate × Net book value at start of year<br>Net book value = Cost − Accumulated depreciation</div>
+<h3>Expense for the year when accruals or prepayments exist</h3>
+<div class="f">Expense = Cash paid − opening accrual + closing accrual</div>
+<p>Opening accrual is a debt from last year paid this year, so it is removed. Closing accrual belongs to this year, so it is added. For prepayments do the reverse.</p>`,
+qs:[
+{k:"j",p:"Record the year-end adjustments: (a) Depreciate equipment costing $12,000, residual value $2,000, life 5 years, straight line. (b) Rent of $300 is owing at year end. (c) Insurance of $1,200 was paid for 12 months and 3 months are still unexpired. (d) A debt of $150 owed by Sam is irrecoverable.",
+e:[["Dr","Depreciation expense",2000],["Cr","Accumulated depreciation",2000],["Dr","Rent expense",300],["Cr","Accruals",300],["Dr","Prepayments",300],["Cr","Insurance",300],["Dr","Irrecoverable debts",150],["Cr","Receivables",150]],
+st:["(a) (12,000 − 2,000) ÷ 5 = 2,000 per year. Expense is debited; the asset’s cost is kept, so credit Accumulated depreciation.","(b) The rent was used but not paid: Debit Rent expense, Credit Accruals (a liability).","(c) Unexpired = 1,200 × 3/12 = 300. It is an asset for next year: Debit Prepayments, Credit Insurance to remove it from this year’s expense.","(d) A lost debt is an expense. Debit Irrecoverable debts, Credit Receivables to remove the asset."]},
+{k:"n",p:"Calculations.",items:[
+{l:"A. Reducing balance 20% on cost $10,000. Depreciation for year 2 = ?",a:1600,st:["Year 1: 20% × 10,000 = 2,000, so NBV after year 1 is 8,000.","Year 2: 20% × 8,000 = 1,600."]},
+{l:"B. Same asset: net book value at end of year 2 = ?",a:6400,st:["NBV = Cost − accumulated depreciation.","10,000 − (2,000 + 1,600) = 6,400."]},
+{l:"C. Rent: paid $2,400 in the year. Owing at start $200. Owing at end $300. Rent expense for the year = ?",a:2500,st:["Expense = paid − opening accrual + closing accrual.","2,400 − 200 + 300 = 2,500."]}]}]},
+{id:"l5",t:"5. Financial Statements",tool:"is",
+body:`<h2>Financial Statements of a Sole Trader</h2>
+<p>Two statements are prepared from the adjusted trial balance. The <b>income statement</b> shows profit for a period. The <b>statement of financial position</b> shows what the business owns and owes on one date.</p>
+<h3>Income statement</h3>
+<div class="f">Sales<br>− Cost of sales = Opening inventory + Purchases − Closing inventory<br>= Gross profit<br>− Expenses (wages, rent, depreciation …)<br>= Net profit</div>
+<h3>Statement of financial position</h3>
+<table><tr><th>Section</th><th>Contains</th></tr>
+<tr><td>Non-current assets</td><td>Equipment at net book value (cost − accumulated depreciation)</td></tr>
+<tr><td>Current assets</td><td>Inventory, receivables, prepayments, bank, cash</td></tr>
+<tr><td>Current liabilities</td><td>Payables, accruals, overdraft</td></tr>
+<tr><td>Capital</td><td>Opening capital + net profit − drawings</td></tr></table>
+<div class="f">Total assets = Capital + Liabilities (it must balance)</div>
+<p>Common slips: forgetting to subtract closing inventory, putting drawings in expenses, and using cost instead of net book value for equipment.</p>`,
+qs:[
+{k:"n",p:"Income statement. Sales $80,000. Opening inventory $5,000, purchases $46,000, closing inventory $7,000. Expenses: wages $14,000, rent $6,000, depreciation $2,000.",items:[
+{l:"A. Cost of sales",a:44000,st:["Cost of sales = opening inventory + purchases − closing inventory.","5,000 + 46,000 − 7,000 = 44,000."]},
+{l:"B. Gross profit",a:36000,st:["Gross profit = sales − cost of sales.","80,000 − 44,000 = 36,000."]},
+{l:"C. Total expenses",a:22000,st:["Add all running costs: 14,000 + 6,000 + 2,000 = 22,000."]},
+{l:"D. Net profit",a:14000,st:["Net profit = gross profit − expenses.","36,000 − 22,000 = 14,000."]}]},
+{k:"n",p:"Statement of financial position at year end. Equipment at net book value $14,000, inventory $7,000, receivables $5,000, bank $4,000. Opening capital $20,000, net profit $14,000 (from the question above), drawings $6,000, payables $2,000.",items:[
+{l:"A. Total current assets",a:16000,st:["Current assets: inventory 7,000 + receivables 5,000 + bank 4,000.","= 16,000. Equipment is non-current so it is left out."]},
+{l:"B. Total assets",a:30000,st:["Non-current 14,000 + current 16,000 = 30,000."]},
+{l:"C. Closing capital",a:28000,st:["Capital = opening + net profit − drawings.","20,000 + 14,000 − 6,000 = 28,000."]},
+{l:"D. Capital + liabilities (should equal total assets)",a:30000,st:["28,000 + payables 2,000 = 30,000.","This equals total assets of 30,000, so the statement balances."]}]}]},
+{id:"l6",t:"6. Ratio Analysis",tool:"rt",
+body:`<h2>Ratio Analysis</h2>
+<p>Raw figures are hard to compare. Ratios turn them into measures you can compare between years or between businesses.</p>
+<table><tr><th>Ratio</th><th>Formula</th><th>Tells you</th></tr>
+<tr><td>Gross margin</td><td>Gross profit ÷ Sales × 100</td><td>Profit left after the cost of goods</td></tr>
+<tr><td>Net margin</td><td>Net profit ÷ Sales × 100</td><td>Profit left after all expenses</td></tr>
+<tr><td>Current ratio</td><td>Current assets ÷ Current liabilities</td><td>Can short-term debts be met?</td></tr>
+<tr><td>Acid test</td><td>(Current assets − Inventory) ÷ Current liabilities</td><td>Same, without slow-to-sell inventory</td></tr>
+<tr><td>Inventory turnover</td><td>Cost of sales ÷ Inventory</td><td>Times inventory is sold and replaced</td></tr>
+<tr><td>Receivable days</td><td>Receivables ÷ Sales × 365</td><td>Days customers take to pay</td></tr></table>
+<h3>How to comment</h3>
+<ol><li>State the figure and its direction (rose from 12% to 15%).</li><li>Give a possible cause (price rise, cost cut, stricter credit).</li><li>Say what it means for the business (better profit, cash strain).</li></ol>
+<p>A very high current ratio can mean cash or inventory is sitting idle. Low receivable days is good because cash arrives sooner.</p>`,
+qs:[
+{k:"n",p:"Sales $100,000; cost of sales $60,000; gross profit $40,000; net profit $15,000. Inventory $15,000, receivables $20,000, bank $10,000. Current liabilities $15,000.",items:[
+{l:"A. Gross margin (%)",a:40,st:["40,000 ÷ 100,000 × 100 = 40%."]},
+{l:"B. Net margin (%)",a:15,st:["15,000 ÷ 100,000 × 100 = 15%."]},
+{l:"C. Current ratio (times)",a:3,st:["Current assets = 15,000 + 20,000 + 10,000 = 45,000.","45,000 ÷ 15,000 = 3."]},
+{l:"D. Acid test (times)",a:2,st:["Remove inventory: 45,000 − 15,000 = 30,000.","30,000 ÷ 15,000 = 2."]},
+{l:"E. Inventory turnover (times)",a:4,st:["Cost of sales ÷ inventory = 60,000 ÷ 15,000 = 4 times."]},
+{l:"F. Receivable days",a:73,st:["20,000 ÷ 100,000 = 0.2.","0.2 × 365 = 73 days."]}]},
+{k:"n",p:"Rearranging formulas.",items:[
+{l:"A. Gross margin 35% on sales of $80,000. Gross profit = ?",a:28000,st:["Gross profit = margin × sales.","0.35 × 80,000 = 28,000."]},
+{l:"B. Current ratio 2.5 with current liabilities $8,000. Current assets = ?",a:20000,st:["Current assets = ratio × current liabilities.","2.5 × 8,000 = 20,000."]},
+{l:"C. Inventory turnover 6 times with cost of sales $54,000. Inventory = ?",a:9000,st:["Turnover = cost of sales ÷ inventory, so inventory = cost of sales ÷ turnover.","54,000 ÷ 6 = 9,000."]}]}]},
+{id:"l7",t:"7. Accounting Principles & Concepts",tool:"pr",
+body:`<h2>Accounting Principles and Concepts</h2>
+<p>These are the agreed rules that make accounts reliable and comparable.</p>
+<table><tr><th>Concept</th><th>Rule</th><th>Example</th></tr>
+<tr><td>Business entity</td><td>The business is separate from its owner</td><td>Owner’s personal bills are drawings</td></tr>
+<tr><td>Historical cost</td><td>Record assets at the price paid</td><td>Land stays at cost, not today’s value</td></tr>
+<tr><td>Prudence</td><td>Never overstate profit or assets; recognise losses early</td><td>Value inventory at the lower of cost and net realisable value</td></tr>
+<tr><td>Matching</td><td>Put expenses in the period they helped earn income</td><td>Accruals and prepayments</td></tr>
+<tr><td>Going concern</td><td>Assume the business will carry on</td><td>Assets are not valued at break-up prices</td></tr>
+<tr><td>Consistency</td><td>Use the same methods each year</td><td>Do not switch depreciation methods</td></tr></table>
+<p>Also remember <b>money measurement</b> (only items measurable in money are recorded) and <b>materiality</b> (tiny items need not be treated precisely).</p>
+<h3>How to decide</h3>
+<ol><li>Spot the key phrase: “owner’s personal”, “price paid”, “lower of”, “next year”, “continue trading”, “same method”.</li><li>Match it to the principle in the table.</li><li>Then apply it in the journal.</li></ol>`,
+qs:[
+{k:"m",p:"Match each situation to the principle it follows.",o:["Business entity","Historical cost","Prudence","Matching","Going concern","Consistency"],items:[
+{l:"A. The owner takes goods for home use; this is recorded as drawings, not an expense.",a:"Business entity",st:["The owner and the business are separate persons.","So personal use is drawings by the owner, not a business cost."]},
+{l:"B. Inventory that cost $800 (selling price $1,000) is valued at $800.",a:"Prudence",st:["Inventory is at the lower of cost and net realisable value.","Profit is not counted before the sale happens."]},
+{l:"C. Next year’s rent is left out of this year’s expenses.",a:"Matching",st:["Expenses belong in the period they relate to.","The rent paid in advance is a prepayment."]},
+{l:"D. The business uses straight-line depreciation every year.",a:"Consistency",st:["The same method is applied each year, so results can be compared."]},
+{l:"E. Equipment bought for $9,000 stays at $9,000 though the market value is $12,000.",a:"Historical cost",st:["Assets are recorded at the price paid, which can be proved."]},
+{l:"F. Assets are valued on the basis that the business will keep trading.",a:"Going concern",st:["If closure were expected, break-up values would be used instead."]}]},
+{k:"j",p:"Record: (a) The owner took goods costing $200 for personal use. (b) The owner paid a personal electricity bill of $90 from the business bank account. (c) $500 of insurance debited to the Insurance account relates to next year.",
+e:[["Dr","Drawings",200],["Cr","Purchases",200],["Dr","Drawings",90],["Cr","Bank",90],["Dr","Prepayments",500],["Cr","Insurance",500]],
+st:["(a) Business entity: owner’s personal use is drawings. Debit Drawings; Credit Purchases to remove the goods.","(b) Business entity: the bill is personal. Debit Drawings; Credit Bank as cash left the business.","(c) Matching: the part for next year is an asset. Debit Prepayments; Credit Insurance to cut this year’s expense."]}]},
+{id:"l8",t:"8. Partnership Accounts",tool:"pt",
+body:`<h2>Partnership Accounts</h2>
+<p>A partnership has two or more owners who share profit according to their <b>partnership agreement</b>. If there is no agreement, profits are shared equally and no interest or salaries are paid.</p>
+<h3>What the agreement can include</h3>
+<table><tr><th>Item</th><th>Purpose</th></tr>
+<tr><td>Profit-sharing ratio</td><td>Splits the residual profit, e.g. 3:2</td></tr>
+<tr><td>Interest on capital</td><td>Rewards the partner who invests more</td></tr>
+<tr><td>Partners’ salaries</td><td>Rewards a partner who works more</td></tr>
+<tr><td>Interest on drawings</td><td>Charged to discourage heavy withdrawals</td></tr></table>
+<h3>Appropriation account</h3>
+<div class="f">Net profit<br>− Interest on capital − Partners’ salaries (+ interest on drawings)<br>= Residual profit, shared in the ratio</div>
+<p>Each partner receives interest + salary + share of residual. These are credited to the partner’s <b>current account</b>.</p>
+<h3>Capital vs current accounts</h3>
+<p>The <b>capital account</b> is fixed and changes only when partners agree. The <b>current account</b> moves each year: it is credited with profit share and debited with drawings. A debit balance means the partner has drawn more than earned.</p>`,
+qs:[
+{k:"n",p:"Net profit $40,000. Capital: Ana $50,000, Ben $30,000. Interest on capital 10%. Ana’s salary $8,000. Residual profit shared Ana:Ben = 3:2.",items:[
+{l:"A. Total interest on capital",a:8000,st:["Ana: 10% × 50,000 = 5,000. Ben: 10% × 30,000 = 3,000.","Total = 8,000."]},
+{l:"B. Residual profit to share",a:24000,st:["Deduct interest 8,000 and salary 8,000 from 40,000.","40,000 − 8,000 − 8,000 = 24,000."]},
+{l:"C. Ana’s share of the residual",a:14400,st:["Ana has 3 of 5 parts.","24,000 × 3/5 = 14,400."]},
+{l:"D. Ben’s total share of profit",a:12600,st:["Ben: interest 3,000 + share 24,000 × 2/5 = 9,600.","3,000 + 9,600 = 12,600. Check: Ana 27,400 + Ben 12,600 = 40,000."]}]},
+{k:"j",p:"Using the figures above, record: (a) transfer of the profit shares from the appropriation account to the partners’ current accounts (Ana $27,400; Ben $12,600). (b) Ana withdraws $10,000 from the bank as drawings (charge her current account).",
+e:[["Dr","Appropriation account",40000],["Cr","Current account Ana",27400],["Cr","Current account Ben",12600],["Dr","Current account Ana",10000],["Cr","Bank",10000]],
+st:["(a) The appropriation account has 40,000 to distribute: Debit it for the full amount.","Credit each partner’s current account with their total share: Ana 27,400 and Ben 12,600.","(b) Drawings reduce what the firm owes Ana: Debit her current account 10,000. Cash leaves: Credit Bank 10,000."]},
+{k:"n",p:"Current accounts at year end. Ana: opening credit balance $2,000. Ben: opening debit balance $1,000. Profit shares as above. Drawings: Ana $10,000, Ben $8,000.",items:[
+{l:"A. Ana’s closing balance (credit)",a:19400,st:["Opening 2,000 + share 27,400 − drawings 10,000.","= 19,400 credit."]},
+{l:"B. Ben’s closing balance (credit)",a:3600,st:["Opening is a debit, so start at −1,000.","−1,000 + 12,600 − 8,000 = 3,600 credit."]}]}]},
+{id:"l9",t:"9. Changes in Partnership",tool:"gw",
+body:`<h2>Admission of a Partner: Goodwill and Revaluation</h2>
+<p>When a new partner joins, the old partnership ends and a new one starts. Two things must be settled fairly: the value of the business’s reputation (<b>goodwill</b>) and the true value of its assets (<b>revaluation</b>).</p>
+<h3>Goodwill</h3>
+<p>Goodwill is the extra value of a business above its net assets, from loyal customers, location and reputation. Existing partners built it, so they should be rewarded when the profit share changes.</p>
+<div class="f">Step 1: Raise goodwill. Dr Goodwill, Cr old partners’ capital (OLD ratio)<br>Step 2: Write it off. Dr all partners’ capital (NEW ratio), Cr Goodwill</div>
+<p>A partner whose share shrinks ends up better off (sacrifice). A partner whose share grows ends up worse off (gain), which is how they pay for it.</p>
+<h3>Revaluation account</h3>
+<table><tr><th>Event</th><th>Entry</th></tr>
+<tr><td>Asset written down</td><td>Dr Revaluation, Cr Asset</td></tr>
+<tr><td>Asset written up</td><td>Dr Asset, Cr Revaluation</td></tr>
+<tr><td>Net profit or loss on revaluation</td><td>Shared in the OLD ratio through the capital accounts</td></tr></table>
+<p>Why the old ratio? The gains and losses arose while only the old partners owned the business.</p>`,
+qs:[
+{k:"n",p:"Ana and Ben share profits 3:2 and admit Cara. The new ratio is 2:2:1 (Ana:Ben:Cara). Goodwill is valued at $20,000 and not yet in the books.",items:[
+{l:"A. Credit to Ana’s capital when goodwill is raised",a:12000,st:["Raise in the OLD ratio 3:2.","Ana: 20,000 × 3/5 = 12,000."]},
+{l:"B. Credit to Ben’s capital when goodwill is raised",a:8000,st:["Ben: 20,000 × 2/5 = 8,000."]},
+{l:"C. Debit to Cara’s capital when goodwill is written off",a:4000,st:["Write off in the NEW ratio 2:2:1, which is 5 parts.","Cara: 20,000 × 1/5 = 4,000."]},
+{l:"D. Ana’s net gain overall (credit minus write-off)",a:4000,st:["Her write-off share = 20,000 × 2/5 = 8,000.","12,000 − 8,000 = 4,000 gain, because her share fell from 3/5 to 2/5."]}]},
+{k:"j",p:"Record the goodwill entries from the situation above: first raise goodwill, then write it off. Use the capital accounts for Ana, Ben and Cara.",
+e:[["Dr","Goodwill",20000],["Cr","Capital Ana",12000],["Cr","Capital Ben",8000],["Dr","Capital Ana",8000],["Dr","Capital Ben",8000],["Dr","Capital Cara",4000],["Cr","Goodwill",20000]],
+st:["Raise: Debit Goodwill 20,000 (an asset). Credit Ana 12,000 and Ben 8,000 in the old ratio.","Write off: Debit Ana 2/5 = 8,000, Ben 2/5 = 8,000 and Cara 1/5 = 4,000 in the new ratio.","Credit Goodwill 20,000 to remove it. The goodwill account is back to nil."]},
+{k:"j",p:"Before Cara joins, equipment (book value $20,000) is revalued to $17,000 and inventory ($8,000) to $8,500. Record the revaluation and share the net result between Ana and Ben (3:2).",
+e:[["Dr","Revaluation account",3000],["Cr","Equipment",3000],["Dr","Inventory",500],["Cr","Revaluation account",500],["Dr","Capital Ana",1500],["Dr","Capital Ben",1000],["Cr","Revaluation account",2500]],
+st:["Equipment falls by 3,000: Debit Revaluation (loss), Credit Equipment.","Inventory rises by 500: Debit Inventory, Credit Revaluation (gain).","Net loss = 3,000 − 500 = 2,500, shared in the old ratio: Ana 3/5 = 1,500, Ben 2/5 = 1,000.","Debit their capital accounts and Credit Revaluation 2,500, which closes the account."]}]},
+{id:"l10",t:"10. Company Accounts",tool:"sh",
+body:`<h2>Company Accounts</h2>
+<p>A limited company is a separate legal person owned by <b>shareholders</b>. Their liability is limited to the amount they invested, and profits are paid out as <b>dividends</b>.</p>
+<h3>Share capital</h3>
+<table><tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Nominal (par) value</td><td>Face value printed on the share, e.g. $1</td></tr>
+<tr><td>Issue price</td><td>What buyers actually pay, which can be higher</td></tr>
+<tr><td>Share premium</td><td>Issue price − nominal value; a capital reserve</td></tr>
+<tr><td>Ordinary shares</td><td>Receive a dividend only after preference shareholders; carry the most risk</td></tr>
+<tr><td>Preference shares</td><td>Fixed dividend paid first</td></tr></table>
+<div class="f">Cash received = Shares × Issue price<br>Share capital = Shares × Nominal value<br>Share premium = Shares × (Issue price − Nominal value)</div>
+<h3>Reserves</h3>
+<p><b>Capital reserves</b> (share premium, revaluation reserve) cannot be paid out as dividends. <b>Revenue reserves</b> (retained earnings, general reserve) come from profits and can be.</p>
+<h3>Dividends and bonus issues</h3>
+<ol><li>A dividend <b>declared</b> creates a liability: Dr Retained earnings, Cr Dividends payable.</li><li>When <b>paid</b>: Dr Dividends payable, Cr Bank.</li><li>A <b>bonus issue</b> gives free shares from reserves: Dr Reserve, Cr Share capital. No cash moves and total equity does not change.</li></ol>`,
+qs:[
+{k:"n",p:"A company issues 50,000 ordinary shares of $1 each at $1.40 per share, fully paid.",items:[
+{l:"A. Cash received",a:70000,st:["Shares × issue price = 50,000 × 1.40 = 70,000."]},
+{l:"B. Credit to ordinary share capital",a:50000,st:["Share capital is always at nominal value.","50,000 × 1 = 50,000."]},
+{l:"C. Credit to share premium",a:20000,st:["Premium per share = 1.40 − 1.00 = 0.40.","50,000 × 0.40 = 20,000. Check: 50,000 + 20,000 = 70,000."]}]},
+{k:"j",p:"Record: (a) the issue of the shares above for cash. (b) A bonus issue of 10,000 new $1 shares, paid for from the share premium. (c) A dividend of $6,000 is declared. (d) The dividend is paid by bank.",
+e:[["Dr","Bank",70000],["Cr","Ordinary share capital",50000],["Cr","Share premium",20000],["Dr","Share premium",10000],["Cr","Ordinary share capital",10000],["Dr","Retained earnings",6000],["Cr","Dividends payable",6000],["Dr","Dividends payable",6000],["Cr","Bank",6000]],
+st:["(a) Bank receives the full 70,000. Credit share capital at nominal 50,000 and share premium 20,000.","(b) A bonus issue turns a reserve into share capital: Debit Share premium 10,000, Credit Ordinary share capital 10,000. No cash moves.","(c) Declared dividends are a debt: Debit Retained earnings, Credit Dividends payable 6,000.","(d) Paying clears the debt: Debit Dividends payable, Credit Bank 6,000."]},
+{k:"n",p:"Year-end equity. Retained earnings at start $30,000. Profit for the year $18,000. Dividends declared $6,000. Share capital $60,000. Share premium $10,000. The company also has 40,000 preference shares of $1 paying a 5% dividend.",items:[
+{l:"A. Closing retained earnings",a:42000,st:["Opening + profit − dividends.","30,000 + 18,000 − 6,000 = 42,000."]},
+{l:"B. Total equity (share capital + share premium + retained earnings)",a:112000,st:["60,000 + 10,000 + 42,000 = 112,000."]},
+{l:"C. Annual preference dividend",a:2000,st:["Preference dividend = 5% of nominal value.","5% × 40,000 = 2,000."]}]}]},
+{id:"l11",t:"11. Cash Flow Statements",tool:"cf",
+body:`<h2>Cash Flow Statements</h2>
+<p>Profit is not cash. A profitable business can run out of cash if customers pay late or inventory piles up. The cash flow statement shows where cash came from and where it went.</p>
+<h3>Three sections</h3>
+<table><tr><th>Activity</th><th>Examples</th></tr>
+<tr><td>Operating</td><td>Cash from customers, paying suppliers and wages, tax paid</td></tr>
+<tr><td>Investing</td><td>Buying or selling non-current assets</td></tr>
+<tr><td>Financing</td><td>Issuing shares, taking or repaying loans, dividends paid</td></tr></table>
+<h3>Indirect method for operating cash flow</h3>
+<div class="f">Profit before tax<br>+ Depreciation (a non-cash expense)<br>± Change in working capital<br>= Cash generated from operations<br>− Tax paid = Net cash from operating activities</div>
+<table><tr><th>Change</th><th>Effect on cash</th></tr>
+<tr><td>Inventory or receivables increase</td><td>Subtract (cash tied up)</td></tr>
+<tr><td>Inventory or receivables decrease</td><td>Add</td></tr>
+<tr><td>Payables increase</td><td>Add (cash not yet paid out)</td></tr>
+<tr><td>Payables decrease</td><td>Subtract</td></tr></table>
+<div class="f">Net change in cash = Operating + Investing + Financing<br>Closing cash = Opening cash + Net change</div>`,
+qs:[
+{k:"m",p:"Classify each cash flow.",o:["Operating","Investing","Financing"],items:[
+{l:"A. Cash received from customers",a:"Operating",st:["Day-to-day trading cash is operating."]},
+{l:"B. Purchase of equipment",a:"Investing",st:["Buying non-current assets is investing."]},
+{l:"C. Issue of shares for cash",a:"Financing",st:["Raising money from owners is financing."]},
+{l:"D. Repayment of a loan",a:"Financing",st:["Cash flows with lenders are financing."]},
+{l:"E. Sale of old machinery",a:"Investing",st:["Selling non-current assets is investing, even when it brings cash in."]},
+{l:"F. Wages paid",a:"Operating",st:["Running costs are operating."]}]},
+{k:"n",p:"Profit before tax $50,000. Depreciation $8,000. Inventory increased $5,000. Receivables increased $3,000. Payables increased $4,000. Tax paid $6,000.",items:[
+{l:"A. Profit adjusted for depreciation",a:58000,st:["Depreciation is not a cash cost, so add it back.","50,000 + 8,000 = 58,000."]},
+{l:"B. Cash generated from operations",a:54000,st:["Inventory up 5,000: subtract. Receivables up 3,000: subtract. Payables up 4,000: add.","58,000 − 5,000 − 3,000 + 4,000 = 54,000."]},
+{l:"C. Net cash from operating activities",a:48000,st:["Tax paid is a cash outflow.","54,000 − 6,000 = 48,000."]}]},
+{k:"n",p:"Continue with operating cash of $48,000. Investing: bought equipment $20,000, sold machinery for $5,000. Financing: shares issued $10,000, loan repaid $8,000, dividends paid $4,000. Opening cash $9,000.",items:[
+{l:"A. Net cash used in investing (enter as a positive number)",a:15000,st:["Inflow 5,000 − outflow 20,000 = −15,000.","So 15,000 is used."]},
+{l:"B. Net cash used in financing (enter as a positive number)",a:2000,st:["Inflow 10,000 − 8,000 − 4,000 = −2,000.","So 2,000 is used."]},
+{l:"C. Net increase in cash",a:31000,st:["48,000 − 15,000 − 2,000 = 31,000."]},
+{l:"D. Closing cash",a:40000,st:["Opening 9,000 + increase 31,000 = 40,000."]}]},
+{k:"j",p:"Record the cash entries: (a) Equipment bought for $20,000 by bank. (b) Loan of $8,000 repaid from the bank. (c) Shares issued for $10,000 received in the bank.",
+e:[["Dr","Equipment",20000],["Cr","Bank",20000],["Dr","Loan",8000],["Cr","Bank",8000],["Dr","Bank",10000],["Cr","Ordinary share capital",10000]],
+st:["(a) Investing: asset up, Debit Equipment; cash out, Credit Bank.","(b) Financing: the liability falls, Debit Loan; Credit Bank.","(c) Financing: cash in, Debit Bank; Credit Ordinary share capital."]}]},
+{id:"l12",t:"12. Manufacturing Accounts",tool:"mf",
+body:`<h2>Manufacturing Accounts</h2>
+<p>A manufacturer makes its goods rather than buying them ready-made. The <b>manufacturing account</b> works out the cost of producing the goods, which then feeds the income statement as the cost of goods made.</p>
+<h3>Layout</h3>
+<div class="f">Opening raw materials + Purchases − Closing raw materials = Materials consumed<br>+ Direct wages = <b>PRIME COST</b><br>+ Factory overheads<br>+ Opening WIP − Closing WIP<br>= <b>FACTORY COST OF PRODUCTION</b></div>
+<table><tr><th>Cost</th><th>Class</th></tr>
+<tr><td>Materials in the product, wages of those making it</td><td>Direct (prime cost)</td></tr>
+<tr><td>Supervisors, factory rent, machine depreciation, power</td><td>Factory overhead (indirect)</td></tr>
+<tr><td>Sales and office costs</td><td>Not factory costs: income statement</td></tr></table>
+<h3>Work in progress (WIP)</h3>
+<p>WIP is partly finished goods. Add opening WIP and subtract closing WIP so only this period’s completed production is costed.</p>
+<h3>Manufacturing profit</h3>
+<p>If goods are transferred to the trading section at market value rather than cost, the difference is <b>manufacturing profit</b>. Finished goods still unsold at the year end contain some of that profit. It is unrealised, so a provision removes it:</p>
+<div class="f">Provision = Closing finished goods × (Manufacturing profit ÷ Transfer price)</div>
+<div class="f">Unit cost = Factory cost of production ÷ Units produced</div>`,
+qs:[
+{k:"n",p:"Raw materials: opening $6,000, purchases $40,000, closing $8,000. Direct wages $25,000. Factory overheads: indirect wages $7,000, rent $5,000, machinery depreciation $3,000. Opening WIP $4,000, closing WIP $2,000. 10,000 units were produced.",items:[
+{l:"A. Raw materials consumed",a:38000,st:["Opening + purchases − closing.","6,000 + 40,000 − 8,000 = 38,000."]},
+{l:"B. Prime cost",a:63000,st:["Prime cost = materials consumed + direct wages.","38,000 + 25,000 = 63,000."]},
+{l:"C. Total factory overheads",a:15000,st:["7,000 + 5,000 + 3,000 = 15,000."]},
+{l:"D. Factory cost of production",a:80000,st:["Prime cost + overheads = 63,000 + 15,000 = 78,000.","Add opening WIP 4,000 and subtract closing WIP 2,000: 78,000 + 4,000 − 2,000 = 80,000."]},
+{l:"E. Cost per unit",a:8,st:["80,000 ÷ 10,000 units = $8 per unit."]}]},
+{k:"m",p:"Classify each cost.",o:["Prime cost","Factory overhead","Not a factory cost"],items:[
+{l:"A. Wages of machine operators",a:"Prime cost",st:["Wages of those who make the product are direct."]},
+{l:"B. Rent of the factory",a:"Factory overhead",st:["Needed for production but not traceable to one unit, so indirect."]},
+{l:"C. Raw materials used",a:"Prime cost",st:["Materials that become the product are direct."]},
+{l:"D. Salary of the sales director",a:"Not a factory cost",st:["Selling costs belong in the income statement."]},
+{l:"E. Depreciation of factory machinery",a:"Factory overhead",st:["Machine wear is indirect and charged to production overheads."]},
+{l:"F. Wages of the factory supervisor",a:"Factory overhead",st:["The supervisor does not make the goods, so this is indirect labour."]}]},
+{k:"n",p:"The factory transfers its goods to the trading section at a market value of $100,000. Unsold finished goods at the year end are valued at transfer price $12,000.",items:[
+{l:"A. Manufacturing profit",a:20000,st:["Transfer price − cost of production.","100,000 − 80,000 = 20,000."]},
+{l:"B. Provision for unrealised profit",a:2400,st:["Profit rate on transfer price = 20,000 ÷ 100,000 = 20%.","12,000 × 20% = 2,400."]}]},
+{k:"j",p:"Record: (a) The cost of production of $80,000 is transferred from the manufacturing account to finished goods. (b) Closing raw materials of $8,000 are brought into the books. (c) A provision for unrealised profit of $2,400 is made.",
+e:[["Dr","Finished goods",80000],["Cr","Manufacturing account",80000],["Dr","Raw materials",8000],["Cr","Manufacturing account",8000],["Dr","Income statement",2400],["Cr","Provision for unrealised profit",2400]],
+st:["(a) Finished goods is an asset that rises: Debit it. The manufacturing account is closed by crediting it 80,000.","(b) Closing raw materials is an asset: Debit Raw materials. Credit the manufacturing account because it reduces the cost of materials consumed.","(c) The provision reduces profit: Debit Income statement. Credit Provision for unrealised profit, which is deducted from finished goods in the statement of financial position."]}]},
+{id:"l13",t:"13. Budgeting & Variance Analysis",tool:"vr",
+body:`<h2>Budgeting and Variance Analysis</h2>
+<p>A <b>budget</b> is a financial plan. Comparing it with actual results shows where performance differs from the plan, so managers can act.</p>
+<h3>Cash budget</h3>
+<div class="f">Closing cash = Opening cash + Receipts − Payments<br>Closing cash becomes next month’s opening cash</div>
+<p>A negative closing figure means an overdraft is needed. Non-cash items such as depreciation are never included.</p>
+<h3>Flexed budget</h3>
+<p>If actual activity differs from the budget, comparing actual with the original budget is unfair. A <b>flexed budget</b> restates the budget for the actual level of activity: variable items change with output, fixed items do not.</p>
+<h3>Variances</h3>
+<table><tr><th>Item</th><th>Favourable (F) if</th><th>Adverse (A) if</th></tr>
+<tr><td>Sales, profit</td><td>Actual is higher</td><td>Actual is lower</td></tr>
+<tr><td>Costs</td><td>Actual is lower</td><td>Actual is higher</td></tr></table>
+<div class="f">Material price variance = (Standard price − Actual price) × Actual quantity<br>Material usage variance = (Standard quantity for actual output − Actual quantity) × Standard price<br>A positive answer is favourable, a negative one is adverse.</div>
+<p>Reasons: a price variance may come from a cheaper or dearer supplier. A usage variance may come from waste or better materials.</p>`,
+qs:[
+{k:"n",p:"Cash budget. Opening cash $5,000. January: receipts $20,000, payments $28,000. February: receipts $24,000, payments $18,000.",items:[
+{l:"A. Overdraft at the end of January (enter as a positive number)",a:3000,st:["5,000 + 20,000 − 28,000 = −3,000.","A negative balance is an overdraft of 3,000."]},
+{l:"B. Closing cash at the end of February",a:3000,st:["February opens at −3,000.","−3,000 + 24,000 − 18,000 = 3,000."]}]},
+{k:"n",p:"Budget for 1,000 units: sales $50,000, materials $12,000, labour $10,000, fixed overheads $8,000. Actual for 1,200 units: sales $62,000, materials $15,000, labour $11,000, overheads $8,500. Materials and labour vary with units.",items:[
+{l:"A. Flexed sales",a:60000,st:["Scale by 1,200 ÷ 1,000 = 1.2.","50,000 × 1.2 = 60,000."]},
+{l:"B. Flexed materials",a:14400,st:["12,000 × 1.2 = 14,400."]},
+{l:"C. Flexed profit (labour flexes to 12,000; overheads stay at 8,000)",a:25600,st:["60,000 − 14,400 − 12,000 − 8,000 = 25,600.","Fixed overheads do not flex."]},
+{l:"D. Materials variance against the flexed budget (size only)",a:600,st:["Actual 15,000 − flexed 14,400 = 600.","Higher cost, so adverse."]},
+{l:"E. Total profit variance (actual profit minus flexed profit)",a:1900,st:["Actual profit = 62,000 − 15,000 − 11,000 − 8,500 = 27,500.","27,500 − 25,600 = 1,900 favourable."]}]},
+{k:"m",p:"Compare actual with the flexed budget (sales 60,000; materials 14,400; labour 12,000; overheads 8,000). Is each variance favourable or adverse?",o:["Favourable","Adverse"],items:[
+{l:"A. Sales: actual $62,000",a:"Favourable",st:["Income higher than flexed, so favourable."]},
+{l:"B. Materials: actual $15,000",a:"Adverse",st:["Cost higher than flexed 14,400, so adverse."]},
+{l:"C. Labour: actual $11,000",a:"Favourable",st:["Cost lower than flexed 12,000, so favourable."]},
+{l:"D. Overheads: actual $8,500",a:"Adverse",st:["Cost higher than budget 8,000, so adverse."]}]},
+{k:"n",p:"Standard: 2 kg of material per unit at $6 per kg. Actual: 1,000 units made using 2,100 kg bought at $5.80 per kg.",items:[
+{l:"A. Material price variance (size only)",a:420,st:["(6.00 − 5.80) × 2,100 = 0.20 × 2,100 = 420.","Paid less than standard: favourable."]},
+{l:"B. Material usage variance (size only)",a:600,st:["Standard quantity = 1,000 × 2 = 2,000 kg.","(2,000 − 2,100) × 6 = −600, so 600 adverse."]},
+{l:"C. Total material variance (size only)",a:180,st:["420 F − 600 A = 180 adverse.","Check: actual cost 2,100 × 5.80 = 12,180 against standard 12,000. Difference 180 adverse."]}]}]},
+{id:"l14",t:"14. Investment Appraisal",tool:"nv",
+body:`<h2>Investment Appraisal</h2>
+<p>Before spending on a big project, a business tests whether it is worth it. Three methods are common, and each answers a different question.</p>
+<table><tr><th>Method</th><th>Question</th><th>Formula</th></tr>
+<tr><td>Payback</td><td>How fast do we get our money back?</td><td>Years until cumulative cash inflow = cost</td></tr>
+<tr><td>ARR</td><td>What average profit return does it give?</td><td>Average annual profit ÷ Average investment × 100</td></tr>
+<tr><td>NPV</td><td>Is it worth more than it costs in today’s money?</td><td>Sum of discounted inflows − Cost</td></tr></table>
+<h3>Working</h3>
+<div class="f">Average annual profit = (Total cash inflows − Cost − Residual value) ÷ Years<br>(equal to the average cash inflow less annual depreciation)<br>Investment can be the initial cost or the average investment = (Cost + Residual) ÷ 2<br>Present value = Cash flow × Discount factor<br>Discount factor = 1 ÷ (1 + rate)<sup>year</sup></div>
+<h3>Decision rules</h3>
+<ul><li>Payback: accept if within the maximum period the business sets.</li><li>ARR: accept if at or above the target return.</li><li>NPV: accept if positive. This is the best method because it uses the time value of money.</li></ul>
+<p>Payback ignores cash flows after the payback date, and ARR ignores timing. NPV needs a reliable discount rate and forecasts.</p>`,
+qs:[
+{k:"n",p:"A project costs $100,000 and gives cash inflows of $40,000 at the end of each of 4 years. There is no residual value.",items:[
+{l:"A. Payback period in months",a:30,st:["After 2 years: 80,000 recovered. 20,000 is still needed.","20,000 ÷ 40,000 = half a year. So 2.5 years = 30 months."]},
+{l:"B. Average annual profit",a:15000,st:["Total inflows = 4 × 40,000 = 160,000.","(160,000 − 100,000) ÷ 4 = 15,000."]},
+{l:"C. Average investment",a:50000,st:["No residual value, so average investment = cost ÷ 2.","100,000 ÷ 2 = 50,000."]},
+{l:"D. ARR = average profit ÷ average investment × 100 (%)",a:30,st:["Average investment = (100,000 + 0) ÷ 2 = 50,000.","15,000 ÷ 50,000 × 100 = 30%."]}]},
+{k:"n",p:"Same project, discounted at 10%. Discount factors: year 1 0.909, year 2 0.826, year 3 0.751, year 4 0.683.",items:[
+{l:"A. Present value of the year 2 inflow",a:33040,st:["40,000 × 0.826 = 33,040."]},
+{l:"B. Total present value of all inflows",a:126760,st:["Year 1: 40,000 × 0.909 = 36,360.","Year 2: 33,040. Year 3: 40,000 × 0.751 = 30,040. Year 4: 40,000 × 0.683 = 27,320.","36,360 + 33,040 + 30,040 + 27,320 = 126,760."]},
+{l:"C. Net present value",a:26760,st:["NPV = total PV − cost.","126,760 − 100,000 = 26,760. Positive, so the project adds value."]}]},
+{k:"m",p:"Should each project be accepted or rejected on the stated test?",o:["Accept","Reject"],items:[
+{l:"A. NPV is +$26,760",a:"Accept",st:["A positive NPV means returns beat the cost of capital."]},
+{l:"B. Payback is 4 years; the business requires 3 years or less",a:"Reject",st:["4 years is longer than the 3-year maximum."]},
+{l:"C. ARR is 15%; the target return is 12%",a:"Accept",st:["15% is above the 12% target."]},
+{l:"D. NPV is −$5,000",a:"Reject",st:["A negative NPV means the project destroys value."]}]},
+{k:"j",p:"Record: (a) The project equipment is bought for $100,000 by bank. (b) Depreciation for year 1 on a straight-line basis over 4 years with no residual value.",
+e:[["Dr","Equipment",100000],["Cr","Bank",100000],["Dr","Depreciation expense",25000],["Cr","Accumulated depreciation",25000]],
+st:["(a) The asset rises: Debit Equipment. Cash falls: Credit Bank 100,000.","(b) 100,000 ÷ 4 years = 25,000. Debit Depreciation expense, Credit Accumulated depreciation.","This links to ARR: annual cash inflow 40,000 − depreciation 25,000 = profit of 15,000."]}]}
+];
+
+function nvLab(){const F=[["nc","Initial cost",100000],["nr","Discount rate %",10],["n1","Year 1 inflow",40000],["n2","Year 2 inflow",40000],["n3","Year 3 inflow",40000],["n4","Year 4 inflow",40000]];
+$("lab").innerHTML=`<p>Change the project and watch payback, ARR and NPV respond.</p>${F.map(f=>`<div class="row"><span style="flex:1 1 200px">${f[1]}</span><input id="${f[0]}" value="${f[2]}" inputmode="decimal"></div>`).join("")}<button class="b" onclick="nvd()">Appraise</button><div id="nvv"></div>`;nvd()}
+function nvd(){const g=k=>num($(k).value),c=g("nc"),r=g("nr")/100,cf=[g("n1"),g("n2"),g("n3"),g("n4")],M=x=>money(Math.round(x));let cum=0,pb=null,pv=0,h=`<table><tr><th>Year</th><th>Inflow</th><th>Factor</th><th>PV</th><th>Cumulative cash</th></tr>`;
+cf.forEach((v,i)=>{const f=1/Math.pow(1+r,i+1);pv+=v*f;const before=cum;cum+=v;if(pb===null&&cum>=c&&v>0)pb=i+(c-before)/v;h+=`<tr><td>${i+1}</td><td>${M(v)}</td><td>${f.toFixed(3)}</td><td>${M(v*f)}</td><td>${M(cum-c)}</td></tr>`});
+const npv=pv-c,avg=(cum-c)/4;
+$("nvv").innerHTML=h+`</table><p>Payback: <b>${pb===null?"not within 4 years":(pb*12).toFixed(0)+" months"}</b> | ARR (average investment): <b>${c?(avg/(c/2)*100).toFixed(1):0}%</b></p><p class="${npv>=0?'ok':'no'}">NPV ${M(npv)} → ${npv>=0?'accept':'reject'}</p>`}
+
+function vrLab(){const F=[["vq","Standard kg per unit",2],["vp","Standard price per kg",6],["vu","Actual units made",1000],["va","Actual kg used",2100],["vc","Actual price per kg",5.8]];
+$("lab").innerHTML=`<p>Change the figures and see which variance changes.</p>${F.map(f=>`<div class="row"><span style="flex:1 1 200px">${f[1]}</span><input id="${f[0]}" value="${f[2]}" inputmode="decimal"></div>`).join("")}<button class="b" onclick="vrd()">Calculate</button><div id="vrv"></div>`;vrd()}
+function vrd(){const g=k=>num($(k).value),pv=(g("vp")-g("vc"))*g("va"),uv=(g("vq")*g("vu")-g("va"))*g("vp"),tv=pv+uv,M=x=>money(Math.round(Math.abs(x))),T=x=>Math.abs(x)<.5?"nil":M(x)+(x>0?" F":" A"),C=x=>Math.abs(x)<.5?"":(x>0?"ok":"no");
+$("vrv").innerHTML=`<table><tr><th>Variance</th><th>Result</th></tr><tr><td>Material price</td><td class="${C(pv)}">${T(pv)}</td></tr><tr><td>Material usage</td><td class="${C(uv)}">${T(uv)}</td></tr><tr><th>Total</th><th class="${C(tv)}">${T(tv)}</th></tr></table><p>F = favourable, A = adverse.</p>`}
+
+function mfLab(){const F=[["mo","Opening raw materials",6000],["mp","Purchases",40000],["mc","Closing raw materials",8000],["mw","Direct wages",25000],["mh","Factory overheads",15000],["mi","Opening WIP",4000],["mx","Closing WIP",2000],["mu","Units produced",10000]];
+$("lab").innerHTML=`<p>Change the figures and watch the cost build up.</p>${F.map(f=>`<div class="row"><span style="flex:1 1 200px">${f[1]}</span><input id="${f[0]}" value="${f[2]}" inputmode="decimal"></div>`).join("")}<button class="b" onclick="mfd()">Calculate</button><div id="mfv"></div>`;mfd()}
+function mfd(){const g=k=>num($(k).value),mat=g("mo")+g("mp")-g("mc"),pc=mat+g("mw"),fc=pc+g("mh")+g("mi")-g("mx"),u=g("mu"),M=x=>money(Math.round(x)),m=Math.max(Math.abs(fc),1);
+const R=(l,v,c)=>`<tr><td>${l}</td><td>${M(v)}</td><td style="width:40%"><div class="bar" style="background:${c};width:${Math.min(100,Math.abs(v)/m*100)}%"></div></td></tr>`;
+$("mfv").innerHTML=`<table>${R("Materials consumed",mat,"#2563eb")}${R("Prime cost",pc,"#2563eb")}${R("Factory cost of production",fc,"#16a34a")}</table><p>Cost per unit: <b>${u?"$"+(fc/u).toFixed(2):"n/a"}</b></p>`}
+
+function cfLab(){const F=[["cp","Profit before tax",50000],["cd","Depreciation",8000],["ci","Increase in inventory (negative if a fall)",5000],["cr","Increase in receivables",3000],["cy","Increase in payables",4000],["ct","Tax paid",6000]];
+$("lab").innerHTML=`<p>Change the figures and see how profit turns into cash.</p>${F.map(f=>`<div class="row"><span style="flex:1 1 220px">${f[1]}</span><input id="${f[0]}" value="${f[2]}" inputmode="decimal"></div>`).join("")}<button class="b" onclick="cfd()">Calculate</button><div id="cfv"></div>`;cfd()}
+function cfd(){const g=k=>num($(k).value),p=g("cp"),a=p+g("cd"),o=a-g("ci")-g("cr")+g("cy"),n=o-g("ct"),M=x=>money(Math.round(x)),m=Math.max(Math.abs(p),Math.abs(a),Math.abs(o),Math.abs(n),1);
+const R=(l,v,c)=>`<tr><td>${l}</td><td>${M(v)}</td><td style="width:40%"><div class="bar" style="background:${c};width:${Math.min(100,Math.abs(v)/m*100)}%"></div></td></tr>`;
+$("cfv").innerHTML=`<table>${R("Profit before tax",p,"#2563eb")}${R("After adding depreciation",a,"#2563eb")}${R("Cash generated from operations",o,"#16a34a")}${R("Net cash from operating activities",n,n>=0?"#16a34a":"#dc2626")}</table><p class="${n>=p?'ok':'no'}">Cash from operations is ${M(Math.abs(n-p))} ${n>=p?'above':'below'} profit before tax.</p>`}
+
+function shLab(){$("lab").innerHTML=`<p>Change the issue to see how the cash splits between share capital and premium.</p><div class="row"><input id="sn" value="50000" inputmode="decimal"><input id="sv" value="1" inputmode="decimal"><input id="sp" value="1.40" inputmode="decimal"><input id="sd" value="0.10" inputmode="decimal"></div><div class="hd">Shares, nominal value, issue price, dividend per share</div><button class="b" onclick="shd()">Calculate</button><div id="shv"></div>`;shd()}
+function shd(){const n=num($("sn").value),v=num($("sv").value),p=num($("sp").value),d=num($("sd").value),c=n*p,sc=n*v,pr=c-sc,M=x=>money(Math.round(x));
+$("shv").innerHTML=`<div class="eq"><div>Bank<br>${M(c)}</div><span>=</span><div>Share capital<br>${M(sc)}<div class="bar" style="background:#2563eb;width:${c?sc/c*100:0}%"></div></div><span>+</span><div>Share premium<br>${M(pr)}<div class="bar" style="background:#16a34a;width:${c?Math.max(pr,0)/c*100:0}%"></div></div></div><p style="text-align:center">Dividend of ${d} per share on ${n.toLocaleString()} shares = <b>${M(n*d)}</b></p>${p<v?'<p class="no">Shares cannot normally be issued below nominal value.</p>':''}`}
+
+function gwLab(){$("lab").innerHTML=`<p>Enter goodwill and the old and new ratios. The table shows who gains and who sacrifices.</p><div class="row"><input id="gg" value="20000" inputmode="decimal"><input id="go1" value="3" inputmode="decimal"><input id="go2" value="2" inputmode="decimal"></div><div class="hd">Goodwill, old ratio parts for Ana and Ben</div><div class="row"><input id="gn1" value="2" inputmode="decimal"><input id="gn2" value="2" inputmode="decimal"><input id="gn3" value="1" inputmode="decimal"></div><div class="hd">New ratio parts for Ana, Ben, Cara</div><button class="b" onclick="gwd()">Calculate</button><div id="gwv"></div>`;gwd()}
+function gwd(){const g=num($("gg").value),O=[num($("go1").value),num($("go2").value),0],N=[num($("gn1").value),num($("gn2").value),num($("gn3").value)],so=(O[0]+O[1])||1,sn=(N[0]+N[1]+N[2])||1,nm=["Ana","Ben","Cara"],M=v=>money(Math.round(v));
+$("gwv").innerHTML=`<table><tr><th></th><th>Old share</th><th>New share</th><th>Credit (raise)</th><th>Debit (write off)</th><th>Net</th></tr>${nm.map((n,i)=>{const o=O[i]/so,w=N[i]/sn,cr=g*o,dr=g*w,x=cr-dr;return `<tr><td>${n}</td><td>${(o*100).toFixed(0)}%</td><td>${(w*100).toFixed(0)}%</td><td>${M(cr)}</td><td>${M(dr)}</td><td class="${x>0?'ok':x<0?'no':''}">${x>0?'+':''}${M(x)}</td></tr>`}).join("")}</table><p>Positive net = partner gave up share and is compensated. Negative net = partner gained share and pays for it. The nets always add to zero.</p>`}
+
+function ptLab(){$("lab").innerHTML=`<p>Enter an agreement and see how the profit is split.</p><div class="row"><input id="pp" value="40000" inputmode="decimal"><input id="pca" value="50000" inputmode="decimal"><input id="pcb" value="30000" inputmode="decimal"><input id="pi" value="10" inputmode="decimal"></div><div class="hd">Net profit, Ana capital, Ben capital, interest rate %</div><div class="row"><input id="ps" value="8000" inputmode="decimal"><input id="pa" value="3" inputmode="decimal"><input id="pb" value="2" inputmode="decimal"></div><div class="hd">Ana salary, ratio parts for Ana and Ben</div><button class="b" onclick="ptd()">Share the profit</button><div id="ptv"></div>`;ptd()}
+function ptd(){const p=num($("pp").value),ia=num($("pca").value)*num($("pi").value)/100,ib=num($("pcb").value)*num($("pi").value)/100,s=num($("ps").value),a=num($("pa").value),b=num($("pb").value),res=p-ia-ib-s,t=(a+b)||1,ra=res*a/t,rb=res*b/t;
+const M=v=>money(Math.round(v));
+$("ptv").innerHTML=`<table><tr><th></th><th>Ana</th><th>Ben</th></tr><tr><td>Interest on capital</td><td>${M(ia)}</td><td>${M(ib)}</td></tr><tr><td>Salary</td><td>${M(s)}</td><td>–</td></tr><tr><td>Share of residual ${M(res)}</td><td>${M(ra)}</td><td>${M(rb)}</td></tr><tr><th>Total</th><th>${M(ia+s+ra)}</th><th>${M(ib+rb)}</th></tr></table><p class="${Math.abs(ia+s+ra+ib+rb-p)<1?'ok':'no'}">Total shared ${M(ia+s+ra+ib+rb)} vs net profit ${M(p)}</p>`}
+
+function prLab(){window.PR=[["Owner buys a family holiday with business money","Business entity","The business is a separate entity. This is drawings."],["Land bought for $50,000 is now worth $80,000","Historical cost","Record the $50,000 paid. Market value is not used."],["A customer may not pay, so a bad debt is recognised early","Prudence","Losses are recognised as soon as likely. Profit is not overstated."],["Electricity used in December is paid in January","Matching","Charge December. Record an accrual."],["Accounts are prepared assuming trading will continue","Going concern","No plan to close, so assets are not shown at forced-sale prices."],["Changing from straight line to reducing balance each year","Consistency","Not allowed without good reason. Comparisons would be meaningless."]];
+$("lab").innerHTML=`<p>Click a situation to see which principle applies.</p><div class="tools">${PR.map((x,i)=>`<button class="b" onclick="prd(${i})">${x[0]}</button>`).join("")}</div><div id="prv" class="sol">Choose a situation.</div>`}
+function prd(i){$("prv").innerHTML=`<b>${PR[i][1]}</b><br>${PR[i][2]}`}
+
+function rtLab(){const F=[["s","Sales",[100000,120000]],["c","Cost of sales",[60000,78000]],["n","Net profit",[15000,12000]],["i","Inventory",[15000,25000]],["r","Receivables",[20000,30000]],["a","Current assets",[45000,60000]],["l","Current liabilities",[15000,30000]]];
+$("lab").innerHTML=`<p>Edit the two years and compare the ratios.</p><table><tr><th></th><th>Year 1</th><th>Year 2</th></tr>${F.map(f=>`<tr><td>${f[1]}</td><td><input id="rt${f[0]}1" value="${f[2][0]}" inputmode="decimal"></td><td><input id="rt${f[0]}2" value="${f[2][1]}" inputmode="decimal"></td></tr>`).join("")}</table><button class="b" onclick="rtd()">Compare ratios</button><div id="rtv"></div>`;rtd()}
+function rtd(){const g=(k,y)=>num($("rt"+k+y).value),d=(a,b)=>b?a/b:0;
+const R=y=>{const s=g("s",y),c=g("c",y),n=g("n",y),i=g("i",y),r=g("r",y),a=g("a",y),l=g("l",y);return[d(s-c,s)*100,d(n,s)*100,d(a,l),d(a-i,l),d(c,i),d(r,s)*365]};
+const A=R(1),B=R(2),N=["Gross margin %","Net margin %","Current ratio","Acid test","Inventory turnover","Receivable days"],good=[1,1,1,1,1,0];
+$("rtv").innerHTML=`<table><tr><th>Ratio</th><th>Year 1</th><th>Year 2</th><th>Change</th></tr>${N.map((n,k)=>{const df=B[k]-A[k],up=df>0;return `<tr><td>${n}</td><td>${A[k].toFixed(2)}</td><td>${B[k].toFixed(2)}</td><td class="${Math.abs(df)<.005?'':(up==!!good[k]?'ok':'no')}">${Math.abs(df)<.005?'no change':(up==!!good[k]?'improved':'weaker')}</td></tr>`}).join("")}</table>`}
+
+function isLab(){$("lab").innerHTML=`<p>Type your own figures and watch the profit build up.</p><div class="row"><input id="is1" value="80000" inputmode="decimal"><input id="is2" value="44000" inputmode="decimal"><input id="is3" value="22000" inputmode="decimal"></div><div class="hd">Sales, cost of sales, expenses</div><button class="b" onclick="isd()">Calculate</button><div id="isv"></div>`;isd()}
+function isd(){const s=num($("is1").value),c=num($("is2").value),e=num($("is3").value),g=s-c,n=g-e,m=Math.max(s,1),w=v=>Math.max(0,Math.min(100,v/m*100));
+const R=(a,v,col)=>`<tr><td>${a}</td><td>${money(v)}</td><td style="width:45%"><div class="bar" style="background:${col};width:${w(v)}%"></div></td></tr>`;
+$("isv").innerHTML=`<table>${R("Sales",s,"#2563eb")}${R("Cost of sales",c,"#dc2626")}${R("Gross profit",g,"#16a34a")}${R("Expenses",e,"#dc2626")}${R("Net profit",n,"#16a34a")}</table><p>Gross margin ${s?(g/s*100).toFixed(1):0}% | Net margin ${s?(n/s*100).toFixed(1):0}%${n<0?" | a loss":""}</p>`}
+
+function depLab(){$("lab").innerHTML=`<p>Change the figures and compare the two methods.</p><div class="row"><input id="dc" value="10000" inputmode="decimal"><input id="dr" value="1000" inputmode="decimal"><input id="dl" value="5" inputmode="decimal"><input id="dp" value="20" inputmode="decimal"></div><div class="hd">Cost, residual value, life (years), reducing balance rate %</div><div class="tools"><button class="b" onclick="depd('s')">Straight line</button><button class="b" onclick="depd('r')">Reducing balance</button></div><div id="dv"></div>`;depd('s')}
+function depd(m){const c=num($("dc").value),r=num($("dr").value),n=Math.max(1,Math.min(10,Math.round(num($("dl").value)))),p=num($("dp").value)/100;let nbv=c,h=`<table><tr><th>Year</th><th>Depreciation</th><th>Net book value</th><th></th></tr>`;
+for(let y=1;y<=n;y++){let d=m=='s'?(c-r)/n:nbv*p;if(nbv-d<r)d=Math.max(0,nbv-r);nbv-=d;h+=`<tr><td>${y}</td><td>${money(Math.round(d))}</td><td>${money(Math.round(nbv))}</td><td style="width:35%"><div class="bar" style="background:#2563eb;width:${c?nbv/c*100:0}%"></div></td></tr>`}
+$("dv").innerHTML=h+`</table>`}
+
+function bankLab(){window.BK={};const I=[["bc","Bank charges $40 (statement only)"],["so","Standing order $60 (statement only)"],["uc","Unpresented cheque $200 (cash book only)"],["ul","Lodgement $340 not yet credited"]];
+$("lab").innerHTML=`<p>Cash book balance $1,000. Bank statement balance $760. Click each difference to apply it.</p><div class="tools">${I.map(x=>`<button class="b" onclick="bk('${x[0]}')">${x[1]}</button>`).join("")}<button class="b o" onclick="BK={};bkd()">Reset</button></div><div id="bkv"></div>`;bkd()}
+function bk(k){BK[k]=1;bkd()}
+function bkd(){const c=1000-(BK.bc?40:0)-(BK.so?60:0),b=760-(BK.uc?200:0)+(BK.ul?340:0);
+$("bkv").innerHTML=`<div class="eq"><div>Cash book<br>${money(c)}</div><div>Bank statement<br>${money(b)}</div></div><p style="text-align:center">${c==b?"✔ Reconciled: both show "+money(c):"Different: keep applying items"}</p>`}
+LESSONS[0].qs2=[
+{k:"n",p:"Find the missing figure or the new figure.",items:[
+{l:"A. Assets $72,000, Capital $45,000. Liabilities = ?",a:27000,st:["Liabilities = Assets − Capital.","72,000 − 45,000 = 27,000."]},
+{l:"B. Capital $12,000, Liabilities $18,000. Assets = ?",a:30000,st:["Assets = Capital + Liabilities.","12,000 + 18,000 = 30,000."]},
+{l:"C. Assets $40,000, Liabilities $9,000. Capital = ?",a:31000,st:["Capital = Assets − Liabilities.","40,000 − 9,000 = 31,000."]},
+{l:"D. In C the owner then adds $5,000 cash. New total assets = ?",a:45000,st:["Cash is an asset, so assets rise by 5,000.","40,000 + 5,000 = 45,000. Capital rises to 36,000, so the equation still balances."]}]},
+{k:"j",p:"Sara starts a business. Record: (a) Sara pays $8,000 into the business bank account. (b) The business buys inventory for $2,000 on credit from Fresh Co. (c) The business buys equipment for $1,500 and pays by bank.",
+e:[["Dr","Bank",8000],["Cr","Capital",8000],["Dr","Inventory",2000],["Cr","Payables",2000],["Dr","Equipment",1500],["Cr","Bank",1500]],
+st:["(a) Bank (asset) rises: Debit. Owner’s investment: Credit Capital.","(b) Inventory (asset) rises: Debit. We owe Fresh Co: Credit Payables.","(c) Equipment (asset) rises: Debit. Bank falls: Credit.","Check: Assets = Bank 6,500 + Inventory 2,000 + Equipment 1,500 = 10,000 = Capital 8,000 + Payables 2,000."]}];
+LESSONS[1].qs2=[
+{k:"j",p:"Record: (a) Bought goods on credit from Lee for $700. (b) Sold goods for $450 cash. (c) Paid Lee $300 by bank. (d) The owner took $120 cash for personal use.",
+e:[["Dr","Purchases",700],["Cr","Payables",700],["Dr","Cash",450],["Cr","Sales",450],["Dr","Payables",300],["Cr","Bank",300],["Dr","Drawings",120],["Cr","Cash",120]],
+st:["(a) Purchases is an expense: Debit. We owe Lee: Credit Payables.","(b) Cash rises: Debit Cash. Sales is income: Credit.","(c) The debt falls: Debit Payables. Bank falls: Credit Bank.","(d) Drawings rise: Debit. Cash falls: Credit Cash."]},
+{k:"n",p:"Bank account: opening balance $2,500 (debit). Receipts $1,200 and $800. Payments $600 and $900.",items:[
+{l:"A. Total of the debit side before balancing",a:4500,st:["2,500 + 1,200 + 800 = 4,500."]},
+{l:"B. Balance c/d",a:3000,st:["Credit side = 600 + 900 = 1,500.","4,500 − 1,500 = 3,000."]},
+{l:"C. Trial balance: Dr Bank 3,000; Inventory 5,000; Drawings 1,000. Cr Capital 7,000; Payables 2,000. Total debits = ?",a:9000,st:["3,000 + 5,000 + 1,000 = 9,000.","Credits 7,000 + 2,000 = 9,000, so it agrees."]}]}];
+LESSONS[2].qs2=[
+{k:"j",p:"Record: (a) Bank charges of $25 on the statement were not in the cash book. (b) A direct debit of $75 for insurance was not in the cash book. (c) Equipment costing $800 was wrongly debited to Rent expense. (d) The trial balance credits were $140 short and suspense was debited. The error: a $140 sale was debited to Receivables with no credit entry.",
+e:[["Dr","Bank charges",25],["Cr","Bank",25],["Dr","Insurance",75],["Cr","Bank",75],["Dr","Equipment",800],["Cr","Rent expense",800],["Dr","Suspense",140],["Cr","Sales",140]],
+st:["(a) Expense up: Debit Bank charges. Bank falls: Credit Bank.","(b) Debit Insurance, Credit Bank.","(c) Error of principle: Debit Equipment to put the asset right, Credit Rent expense to remove the wrong charge.","(d) Suspense was debited 140 to balance. The missing credit is to Sales, so Credit Sales 140 and Debit Suspense 140 to hold and then clear it."]},
+{k:"n",p:"Cash book balance $2,000 (debit). The statement shows bank charges $30 and a standing order $70 not in the cash book. Unpresented cheques $500. A lodgement of $260 has not yet been credited.",items:[
+{l:"A. Updated cash book balance",a:1900,st:["2,000 − 30 − 70 = 1,900."]},
+{l:"B. Balance on the bank statement",a:2140,st:["Updated cash book = statement − unpresented + uncredited.","Statement = 1,900 + 500 − 260 = 2,140."]},
+{l:"C. Statement $3,000, unpresented cheques $450, uncredited lodgement $100. Updated cash book = ?",a:2650,st:["3,000 − 450 + 100 = 2,650."]}]}];
+LESSONS[3].qs2=[
+{k:"j",p:"Record: (a) Depreciation for the year on a vehicle costing $30,000, residual value $6,000, life 4 years, straight line (use the Depreciation accounts). (b) Insurance of $200 is owing. (c) Rent of $2,400 was paid for 12 months and 4 months are unexpired. (d) A debt of $90 is irrecoverable.",
+e:[["Dr","Depreciation expense",6000],["Cr","Accumulated depreciation",6000],["Dr","Insurance",200],["Cr","Accruals",200],["Dr","Prepayments",800],["Cr","Rent expense",800],["Dr","Irrecoverable debts",90],["Cr","Receivables",90]],
+st:["(a) (30,000 − 6,000) ÷ 4 = 6,000. Debit the expense, Credit Accumulated depreciation.","(b) Owing means accrued: Debit Insurance, Credit Accruals.","(c) Unexpired = 2,400 × 4/12 = 800. Debit Prepayments, Credit Rent expense.","(d) Debit Irrecoverable debts, Credit Receivables."]},
+{k:"n",p:"Calculations.",items:[
+{l:"A. Reducing balance 25% on cost $16,000. Depreciation in year 2 = ?",a:3000,st:["Year 1: 25% × 16,000 = 4,000. NBV 12,000.","Year 2: 25% × 12,000 = 3,000."]},
+{l:"B. Net book value at end of year 2 = ?",a:9000,st:["16,000 − (4,000 + 3,000) = 9,000."]},
+{l:"C. Insurance: paid $1,800 in the year. Prepaid at start $300. Prepaid at end $450. Insurance expense for the year = ?",a:1650,st:["For prepayments: expense = paid + opening prepayment − closing prepayment.","1,800 + 300 − 450 = 1,650."]}]}];
+LESSONS[4].qs2=[
+{k:"n",p:"Income statement. Sales $120,000. Opening inventory $8,000, purchases $70,000, closing inventory $10,000. Expenses: wages $20,000, rent $9,000, depreciation $3,000.",items:[
+{l:"A. Cost of sales",a:68000,st:["8,000 + 70,000 − 10,000 = 68,000."]},
+{l:"B. Gross profit",a:52000,st:["120,000 − 68,000 = 52,000."]},
+{l:"C. Total expenses",a:32000,st:["20,000 + 9,000 + 3,000 = 32,000."]},
+{l:"D. Net profit",a:20000,st:["52,000 − 32,000 = 20,000."]}]},
+{k:"n",p:"Statement of financial position. Equipment at net book value $18,000, inventory $10,000, receivables $7,000, bank $5,000. Opening capital $25,000, net profit $20,000, drawings $9,000, payables $4,000.",items:[
+{l:"A. Total current assets",a:22000,st:["10,000 + 7,000 + 5,000 = 22,000."]},
+{l:"B. Total assets",a:40000,st:["18,000 + 22,000 = 40,000."]},
+{l:"C. Closing capital",a:36000,st:["25,000 + 20,000 − 9,000 = 36,000."]},
+{l:"D. Capital + liabilities",a:40000,st:["36,000 + 4,000 = 40,000, which equals total assets."]}]}];
+LESSONS[5].qs2=[
+{k:"n",p:"Sales $200,000; cost of sales $150,000; gross profit $50,000; net profit $16,000. Inventory $25,000, receivables $40,000, bank $10,000. Current liabilities $25,000.",items:[
+{l:"A. Gross margin (%)",a:25,st:["50,000 ÷ 200,000 × 100 = 25%."]},
+{l:"B. Net margin (%)",a:8,st:["16,000 ÷ 200,000 × 100 = 8%."]},
+{l:"C. Current ratio (times)",a:3,st:["Current assets = 25,000 + 40,000 + 10,000 = 75,000.","75,000 ÷ 25,000 = 3."]},
+{l:"D. Acid test (times)",a:2,st:["75,000 − 25,000 = 50,000.","50,000 ÷ 25,000 = 2."]},
+{l:"E. Inventory turnover (times)",a:6,st:["150,000 ÷ 25,000 = 6."]},
+{l:"F. Receivable days",a:73,st:["40,000 ÷ 200,000 × 365 = 73 days."]}]},
+{k:"n",p:"Rearranging formulas.",items:[
+{l:"A. Net margin 12% on sales of $150,000. Net profit = ?",a:18000,st:["0.12 × 150,000 = 18,000."]},
+{l:"B. Acid test 1.5 with current liabilities $12,000. Current assets less inventory = ?",a:18000,st:["1.5 × 12,000 = 18,000."]},
+{l:"C. Receivable days 60 on sales of $73,000. Receivables = ?",a:12000,st:["Receivables = days ÷ 365 × sales.","60 ÷ 365 × 73,000 = 12,000."]}]}];
+LESSONS[6].qs2=[
+{k:"m",p:"Match each situation to the principle it follows.",o:["Business entity","Historical cost","Prudence","Matching","Going concern","Consistency"],items:[
+{l:"A. Insurance paid for next year is carried forward as a prepayment.",a:"Matching",st:["The cost belongs to the period that benefits from it."]},
+{l:"B. Damaged inventory is valued at its lower selling price less repair cost, not at cost.",a:"Prudence",st:["Assets are not overstated, and expected losses are recognised early."]},
+{l:"C. The owner’s personal rent is paid from the business bank account and treated as drawings.",a:"Business entity",st:["Personal spending is separate from the business."]},
+{l:"D. A building bought for $200,000 stays at that figure although it is valued at $260,000.",a:"Historical cost",st:["Record the price paid, which can be proved."]},
+{l:"E. The same inventory valuation method is used in every year.",a:"Consistency",st:["Using one method makes years comparable."]},
+{l:"F. Assets are not shown at forced-sale values because trading is expected to continue next year.",a:"Going concern",st:["The business is assumed to carry on."]}]},
+{k:"j",p:"Record: (a) The owner took goods costing $150 for personal use. (b) The owner paid a personal phone bill of $60 from the business bank. (c) Rent of $900 has been used but not yet paid.",
+e:[["Dr","Drawings",150],["Cr","Purchases",150],["Dr","Drawings",60],["Cr","Bank",60],["Dr","Rent expense",900],["Cr","Accruals",900]],
+st:["(a) Business entity: Debit Drawings, Credit Purchases.","(b) Business entity: Debit Drawings, Credit Bank.","(c) Matching: the cost belongs to this period. Debit Rent expense, Credit Accruals."]}];
+LESSONS[7].qs2=[
+{k:"n",p:"Net profit $61,000. Capital: Ana $80,000, Ben $40,000. Interest on capital 5%. Ana’s salary $10,000. Residual profit shared Ana:Ben = 2:1.",items:[
+{l:"A. Total interest on capital",a:6000,st:["Ana 5% × 80,000 = 4,000. Ben 5% × 40,000 = 2,000.","Total 6,000."]},
+{l:"B. Residual profit to share",a:45000,st:["61,000 − 6,000 − 10,000 = 45,000."]},
+{l:"C. Ana’s share of the residual",a:30000,st:["2 of 3 parts: 45,000 × 2/3 = 30,000."]},
+{l:"D. Ben’s total share of profit",a:17000,st:["Interest 2,000 + share 45,000 × 1/3 = 15,000.","2,000 + 15,000 = 17,000. Ana gets 44,000, which totals 61,000."]}]},
+{k:"j",p:"Using the figures above, record: (a) Transfer the profit shares from the appropriation account to the current accounts (Ana $44,000; Ben $17,000). (b) Ben withdraws $12,000 from the bank as drawings.",
+e:[["Dr","Appropriation account",61000],["Cr","Current account Ana",44000],["Cr","Current account Ben",17000],["Dr","Current account Ben",12000],["Cr","Bank",12000]],
+st:["(a) Debit the appropriation account 61,000. Credit each partner’s current account with their total share.","(b) Drawings reduce Ben’s current account: Debit it 12,000. Credit Bank 12,000."]},
+{k:"n",p:"Current accounts at year end. Ana: opening debit balance $3,000. Ben: opening credit balance $1,500. Drawings: Ana $20,000, Ben $12,000.",items:[
+{l:"A. Ana’s closing balance (credit)",a:21000,st:["−3,000 + 44,000 − 20,000 = 21,000 credit."]},
+{l:"B. Ben’s closing balance (credit)",a:6500,st:["1,500 + 17,000 − 12,000 = 6,500 credit."]}]}];
+LESSONS[8].qs2=[
+{k:"n",p:"Ana and Ben share profits 1:1 and admit Cara. The new ratio is 2:2:1 (Ana:Ben:Cara). Goodwill is valued at $30,000 and is not in the books.",items:[
+{l:"A. Credit to Ana’s capital when goodwill is raised",a:15000,st:["Old ratio 1:1, so 30,000 × 1/2 = 15,000."]},
+{l:"B. Debit to Cara’s capital when goodwill is written off",a:6000,st:["New ratio has 5 parts. 30,000 × 1/5 = 6,000."]},
+{l:"C. Ana’s net gain overall",a:3000,st:["Her write-off = 30,000 × 2/5 = 12,000.","15,000 − 12,000 = 3,000, because her share fell from 1/2 to 2/5."]}]},
+{k:"j",p:"Record the goodwill entries from the situation above: raise goodwill, then write it off.",
+e:[["Dr","Goodwill",30000],["Cr","Capital Ana",15000],["Cr","Capital Ben",15000],["Dr","Capital Ana",12000],["Dr","Capital Ben",12000],["Dr","Capital Cara",6000],["Cr","Goodwill",30000]],
+st:["Raise in the old ratio 1:1: Ana and Ben are each credited 15,000 against Goodwill 30,000.","Write off in the new ratio 2:2:1: Ana 12,000, Ben 12,000, Cara 6,000.","Credit Goodwill 30,000 so it returns to nil."]},
+{k:"j",p:"Equipment (book value $15,000) is revalued to $12,000 and inventory ($5,000) to $6,000. Record the revaluation and share the result between Ana and Ben (1:1).",
+e:[["Dr","Revaluation account",3000],["Cr","Equipment",3000],["Dr","Inventory",1000],["Cr","Revaluation account",1000],["Dr","Capital Ana",1000],["Dr","Capital Ben",1000],["Cr","Revaluation account",2000]],
+st:["Equipment down 3,000: Debit Revaluation, Credit Equipment.","Inventory up 1,000: Debit Inventory, Credit Revaluation.","Net loss 3,000 − 1,000 = 2,000, shared 1:1: 1,000 each. Debit both capital accounts and Credit Revaluation 2,000."]}];
+LESSONS[9].qs2=[
+{k:"n",p:"A company issues 80,000 ordinary shares of $0.50 each at $0.75 per share, fully paid.",items:[
+{l:"A. Cash received",a:60000,st:["80,000 × 0.75 = 60,000."]},
+{l:"B. Credit to ordinary share capital",a:40000,st:["80,000 × 0.50 = 40,000."]},
+{l:"C. Credit to share premium",a:20000,st:["60,000 − 40,000 = 20,000. Premium per share 0.25 × 80,000."]}]},
+{k:"j",p:"Record: (a) the share issue above for cash. (b) A dividend of $4,000 is declared. (c) The dividend is paid by bank.",
+e:[["Dr","Bank",60000],["Cr","Ordinary share capital",40000],["Cr","Share premium",20000],["Dr","Retained earnings",4000],["Cr","Dividends payable",4000],["Dr","Dividends payable",4000],["Cr","Bank",4000]],
+st:["(a) Debit Bank 60,000. Credit share capital at nominal 40,000 and share premium 20,000.","(b) Declared: Debit Retained earnings, Credit Dividends payable.","(c) Paid: Debit Dividends payable, Credit Bank."]},
+{k:"n",p:"Retained earnings at start $25,000. Profit $15,000. Dividends declared $4,000. Share capital $100,000. Share premium $20,000. There are 50,000 preference shares of $1 paying 6%.",items:[
+{l:"A. Closing retained earnings",a:36000,st:["25,000 + 15,000 − 4,000 = 36,000."]},
+{l:"B. Total equity",a:156000,st:["100,000 + 20,000 + 36,000 = 156,000."]},
+{l:"C. Annual preference dividend",a:3000,st:["6% × 50,000 = 3,000."]}]}];
+LESSONS[10].qs2=[
+{k:"m",p:"Classify each cash flow.",o:["Operating","Investing","Financing"],items:[
+{l:"A. Payments to suppliers",a:"Operating",st:["Trading payments are operating."]},
+{l:"B. Proceeds from selling a vehicle",a:"Investing",st:["Disposal of a non-current asset."]},
+{l:"C. Bank loan received",a:"Financing",st:["Borrowing is financing."]},
+{l:"D. Purchase of machinery",a:"Investing",st:["Acquiring a non-current asset."]},
+{l:"E. Cash paid to employees",a:"Operating",st:["A running cost."]},
+{l:"F. Repayment of a debenture",a:"Financing",st:["Repaying long-term borrowing is financing."]}]},
+{k:"n",p:"Profit before tax $70,000. Depreciation $10,000. Inventory decreased $2,000. Receivables increased $6,000. Payables decreased $3,000. Tax paid $9,000.",items:[
+{l:"A. Profit adjusted for depreciation",a:80000,st:["70,000 + 10,000 = 80,000."]},
+{l:"B. Cash generated from operations",a:73000,st:["Inventory down: add 2,000. Receivables up: subtract 6,000. Payables down: subtract 3,000.","80,000 + 2,000 − 6,000 − 3,000 = 73,000."]},
+{l:"C. Net cash from operating activities",a:64000,st:["73,000 − 9,000 tax = 64,000."]}]},
+{k:"n",p:"Operating cash $64,000. Investing: bought machinery $30,000, sold a vehicle for $12,000. Financing: loan received $20,000, debenture repaid $5,000. Opening cash $4,000.",items:[
+{l:"A. Net cash used in investing (positive number)",a:18000,st:["12,000 − 30,000 = −18,000, so 18,000 used."]},
+{l:"B. Net cash from financing (positive number)",a:15000,st:["20,000 − 5,000 = 15,000 provided."]},
+{l:"C. Net increase in cash",a:61000,st:["64,000 − 18,000 + 15,000 = 61,000."]},
+{l:"D. Closing cash",a:65000,st:["4,000 + 61,000 = 65,000."]}]},
+{k:"j",p:"Record: (a) Machinery of $30,000 bought by bank. (b) A loan of $20,000 received in the bank. (c) $5,000 of the loan repaid by bank.",
+e:[["Dr","Equipment",30000],["Cr","Bank",30000],["Dr","Bank",20000],["Cr","Loan",20000],["Dr","Loan",5000],["Cr","Bank",5000]],
+st:["(a) Debit Equipment, Credit Bank.","(b) Debit Bank, Credit Loan (a liability).","(c) Debit Loan, Credit Bank."]}];
+LESSONS[11].qs2=[
+{k:"n",p:"Raw materials: opening $4,000, purchases $30,000, closing $5,000. Direct wages $18,000. Overheads: rent $6,000, power $4,000, depreciation $2,000. Opening WIP $3,000, closing WIP $5,000. 19,000 units produced.",items:[
+{l:"A. Raw materials consumed",a:29000,st:["4,000 + 30,000 − 5,000 = 29,000."]},
+{l:"B. Prime cost",a:47000,st:["29,000 + 18,000 = 47,000."]},
+{l:"C. Factory overheads",a:12000,st:["6,000 + 4,000 + 2,000 = 12,000."]},
+{l:"D. Factory cost of production",a:57000,st:["47,000 + 12,000 = 59,000.","59,000 + 3,000 − 5,000 = 57,000."]},
+{l:"E. Cost per unit",a:3,st:["57,000 ÷ 19,000 = $3."]}]},
+{k:"m",p:"Classify each cost.",o:["Prime cost","Factory overhead","Not a factory cost"],items:[
+{l:"A. Wages of direct labour",a:"Prime cost",st:["Those making the product are direct."]},
+{l:"B. Factory power",a:"Factory overhead",st:["Needed for production but indirect."]},
+{l:"C. Raw materials used",a:"Prime cost",st:["Direct materials."]},
+{l:"D. Advertising",a:"Not a factory cost",st:["A selling cost for the income statement."]},
+{l:"E. Factory cleaner’s wages",a:"Factory overhead",st:["Indirect labour."]},
+{l:"F. Delivery costs to customers",a:"Not a factory cost",st:["A distribution cost, not production."]}]},
+{k:"n",p:"Goods are transferred at a market value of $75,000. Unsold finished goods at the year end are valued at transfer price $7,500.",items:[
+{l:"A. Manufacturing profit",a:18000,st:["75,000 − 57,000 = 18,000."]},
+{l:"B. Provision for unrealised profit",a:1800,st:["18,000 ÷ 75,000 = 24%.","7,500 × 24% = 1,800."]}]},
+{k:"j",p:"Record: (a) Cost of production $57,000 transferred to finished goods. (b) Closing raw materials of $5,000 brought into the books. (c) Provision for unrealised profit of $1,800.",
+e:[["Dr","Finished goods",57000],["Cr","Manufacturing account",57000],["Dr","Raw materials",5000],["Cr","Manufacturing account",5000],["Dr","Income statement",1800],["Cr","Provision for unrealised profit",1800]],
+st:["(a) Debit Finished goods, Credit Manufacturing account.","(b) Debit Raw materials, Credit Manufacturing account.","(c) Debit Income statement, Credit Provision for unrealised profit."]}];
+LESSONS[12].qs2=[
+{k:"n",p:"Cash budget. Opening cash $8,000. January: receipts $30,000, payments $41,000. February: receipts $36,000, payments $27,000.",items:[
+{l:"A. Overdraft at the end of January (positive number)",a:3000,st:["8,000 + 30,000 − 41,000 = −3,000."]},
+{l:"B. Closing cash at the end of February",a:6000,st:["−3,000 + 36,000 − 27,000 = 6,000."]}]},
+{k:"n",p:"Budget for 500 units: sales $40,000, materials $10,000, labour $8,000, fixed overheads $6,000. Actual for 600 units: sales $46,000, materials $12,500, labour $9,000, overheads $6,200.",items:[
+{l:"A. Flexed sales",a:48000,st:["600 ÷ 500 = 1.2. 40,000 × 1.2 = 48,000."]},
+{l:"B. Flexed labour",a:9600,st:["8,000 × 1.2 = 9,600."]},
+{l:"C. Flexed profit (materials flex to 12,000; overheads stay 6,000)",a:20400,st:["48,000 − 12,000 − 9,600 − 6,000 = 20,400."]},
+{l:"D. Total profit variance (size only)",a:2100,st:["Actual profit = 46,000 − 12,500 − 9,000 − 6,200 = 18,300.","20,400 − 18,300 = 2,100 adverse."]}]},
+{k:"m",p:"Compare actual with the flexed budget (sales 48,000; materials 12,000; labour 9,600; overheads 6,000).",o:["Favourable","Adverse"],items:[
+{l:"A. Sales: actual $46,000",a:"Adverse",st:["Income lower than flexed."]},
+{l:"B. Materials: actual $12,500",a:"Adverse",st:["Cost higher than flexed."]},
+{l:"C. Labour: actual $9,000",a:"Favourable",st:["Cost lower than flexed."]},
+{l:"D. Overheads: actual $6,200",a:"Adverse",st:["Cost higher than budget."]}]},
+{k:"n",p:"Standard: 3 kg per unit at $4 per kg. Actual: 500 units made using 1,450 kg bought at $4.10 per kg.",items:[
+{l:"A. Material price variance (size only)",a:145,st:["(4.00 − 4.10) × 1,450 = −145: adverse."]},
+{l:"B. Material usage variance (size only)",a:200,st:["Standard quantity = 500 × 3 = 1,500 kg.","(1,500 − 1,450) × 4 = 200 favourable."]},
+{l:"C. Total material variance (size only)",a:55,st:["200 F − 145 A = 55 favourable.","Check: standard cost 6,000 less actual 1,450 × 4.10 = 5,945, a difference of 55."]}]}];
+LESSONS[13].qs2=[
+{k:"n",p:"A project costs $80,000 and gives $30,000 at the end of each of 4 years. No residual value.",items:[
+{l:"A. Payback period in months",a:32,st:["After 2 years: 60,000. 20,000 still needed.","20,000 ÷ 30,000 = 2/3 year = 8 months. Total 32 months."]},
+{l:"B. Average annual profit",a:10000,st:["(120,000 − 80,000) ÷ 4 = 10,000."]},
+{l:"C. Average investment",a:40000,st:["80,000 ÷ 2 = 40,000."]},
+{l:"D. ARR = average profit ÷ average investment × 100 (%)",a:25,st:["Average investment = 40,000.","10,000 ÷ 40,000 × 100 = 25%."]}]},
+{k:"n",p:"Same project at 8%. Discount factors: year 1 0.926, year 2 0.857, year 3 0.794, year 4 0.735.",items:[
+{l:"A. Present value of the year 3 inflow",a:23820,st:["30,000 × 0.794 = 23,820."]},
+{l:"B. Total present value",a:99360,st:["27,780 + 25,710 + 23,820 + 22,050 = 99,360."]},
+{l:"C. Net present value",a:19360,st:["99,360 − 80,000 = 19,360."]}]},
+{k:"m",p:"Accept or reject?",o:["Accept","Reject"],items:[
+{l:"A. NPV is +$19,360",a:"Accept",st:["Positive NPV adds value."]},
+{l:"B. Payback is 32 months; the maximum allowed is 30 months",a:"Reject",st:["32 months is longer than allowed."]},
+{l:"C. ARR is 12.5%; the target is 10%",a:"Accept",st:["Above target."]},
+{l:"D. NPV is −$2,000",a:"Reject",st:["Negative NPV destroys value."]}]},
+{k:"j",p:"Record: (a) The equipment is bought for $80,000 by bank. (b) Year 1 depreciation, straight line over 4 years, no residual value.",
+e:[["Dr","Equipment",80000],["Cr","Bank",80000],["Dr","Depreciation expense",20000],["Cr","Accumulated depreciation",20000]],
+st:["(a) Debit Equipment, Credit Bank.","(b) 80,000 ÷ 4 = 20,000. Debit Depreciation expense, Credit Accumulated depreciation."]}];
+function tBuild(q,qi){let h=`<div class="hd">Draw each ledger account: put every amount on the correct side, then give the closing balance.</div>`;
+q.accts.forEach((a,ai)=>{const k=Math.max(a.dr.length,a.cr.length)+1;h+=`<table style="margin:8px 0"><tr><th colspan="2">${a.n} account</th></tr><tr><th>Debit $</th><th>Credit $</th></tr>`;
+for(let r=0;r<k;r++)h+=`<tr><td><input id="td${qi}_${ai}_${r}" inputmode="decimal" autocomplete="off"></td><td><input id="tc${qi}_${ai}_${r}" inputmode="decimal" autocomplete="off"></td></tr>`;
+h+=`<tr><td colspan="2">Closing balance: <select id="ts${qi}_${ai}" style="max-width:90px"><option value="">–</option><option>Dr</option><option>Cr</option></select> <input id="tb${qi}_${ai}" inputmode="decimal" autocomplete="off" style="max-width:130px"></td></tr></table>`});
+h+=`<div class="hd">Trial balance (enter each closing balance in the correct column)</div><table><tr><th>Account</th><th>Debit $</th><th>Credit $</th></tr>${q.accts.map((a,ai)=>`<tr><td>${a.n}</td><td><input id="xd${qi}_${ai}" inputmode="decimal" autocomplete="off"></td><td><input id="xc${qi}_${ai}" inputmode="decimal" autocomplete="off"></td></tr>`).join("")}</table>`;return h}
+function tGrade(q,qi){let g=0,t=0,h=`<div class="hd">Ledger accounts and trial balance</div>`;
+const S=a=>a.slice().sort((x,y)=>x-y),F=a=>a.length?a.map(x=>money(x)).join(", "):"none",same=(x,y)=>x.length==y.length&&x.every((v,i)=>Math.abs(v-y[i])<.5),
+arr=(p,ai,n)=>{const o=[];for(let r=0;r<n;r++){const v=num($(p+qi+"_"+ai+"_"+r).value);if(v)o.push(v)}return S(o)};
+q.accts.forEach((a,ai)=>{const n=Math.max(a.dr.length,a.cr.length)+1,d=arr("td",ai,n),c=arr("tc",ai,n),bs=$("ts"+qi+"_"+ai).value,bv=num($("tb"+qi+"_"+ai).value),xd=num($("xd"+qi+"_"+ai).value),xc=num($("xc"+qi+"_"+ai).value),e=a.bal[0]=="Dr"?[a.bal[1],0]:[0,a.bal[1]];
+const R=(ok,lab,mine,right)=>{t++;if(ok)g++;h+=`<div class="${ok?'ok':'no'}">${ok?'✔':'✘'} ${a.n}, ${lab}. Yours: ${mine}${ok?'':' | Correct: <b>'+right+'</b>'}</div>`};
+R(same(d,S(a.dr)),"debit side",F(d),F(a.dr));R(same(c,S(a.cr)),"credit side",F(c),F(a.cr));
+R(bs==a.bal[0]&&Math.abs(bv-a.bal[1])<.5,"balance",(bs||"?")+" "+money(bv),a.bal[0]+" "+money(a.bal[1]));
+R(Math.abs(xd-e[0])<.5&&Math.abs(xc-e[1])<.5,"trial balance line","Dr "+money(xd)+" / Cr "+money(xc),"Dr "+money(e[0])+" / Cr "+money(e[1]))});
+h+=`<div class="sol"><b>Complete solution</b><ol>${q.st.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;return [g,t,h]}
+LESSONS[1].qs.push({k:"t",p:"Post these transactions to ledger accounts, balance each account and extract a trial balance. (1) The owner invests $5,000 cash. (2) Goods bought for cash $800. (3) Goods sold for cash $1,500. (4) Rent paid in cash $300.",
+accts:[{n:"Cash",dr:[5000,1500],cr:[800,300],bal:["Dr",5400]},{n:"Capital",dr:[],cr:[5000],bal:["Cr",5000]},{n:"Purchases",dr:[800],cr:[],bal:["Dr",800]},{n:"Sales",dr:[],cr:[1500],bal:["Cr",1500]},{n:"Rent expense",dr:[300],cr:[],bal:["Dr",300]}],
+st:["(1) Cash is debited 5,000 and Capital credited 5,000.","(2) Purchases debited 800 and Cash credited 800.","(3) Cash debited 1,500 and Sales credited 1,500.","(4) Rent expense debited 300 and Cash credited 300.","Cash: debits 6,500 − credits 1,100 = balance 5,400 debit.","Trial balance: debits 5,400 + 800 + 300 = 6,500. Credits 5,000 + 1,500 = 6,500. It agrees."]});
+LESSONS[1].qs2.push({k:"t",p:"Post these transactions, balance each account and extract a trial balance. (1) The owner pays $4,000 into the bank. (2) Equipment bought on credit for $2,000. (3) $700 paid to the supplier by bank. (4) Goods sold for $1,200 paid into the bank. (5) The owner withdraws $200 from the bank.",
+accts:[{n:"Bank",dr:[4000,1200],cr:[700,200],bal:["Dr",4300]},{n:"Equipment",dr:[2000],cr:[],bal:["Dr",2000]},{n:"Payables",dr:[700],cr:[2000],bal:["Cr",1300]},{n:"Capital",dr:[],cr:[4000],bal:["Cr",4000]},{n:"Sales",dr:[],cr:[1200],bal:["Cr",1200]},{n:"Drawings",dr:[200],cr:[],bal:["Dr",200]}],
+st:["(1) Bank debit 4,000; Capital credit 4,000.","(2) Equipment debit 2,000; Payables credit 2,000.","(3) Payables debit 700; Bank credit 700.","(4) Bank debit 1,200; Sales credit 1,200.","(5) Drawings debit 200; Bank credit 200.","Bank: debits 5,200 − credits 900 = 4,300 debit. Payables: credits 2,000 − debits 700 = 1,300 credit.","Trial balance: debits 4,300 + 2,000 + 200 = 6,500. Credits 1,300 + 4,000 + 1,200 = 6,500."]});
+LESSONS[6].qs[1].eq=[["Purchases","Inventory"]];LESSONS[6].qs2[1].eq=[["Purchases","Inventory"]];
+const PK="myastar:progress";let P={},TI=null,T0=0;
+try{P=JSON.parse(localStorage.getItem(PK)||"{}")}catch(e){P={}}
+function saveP(id,g,t,v,s){const r=P[id]||(P[id]={n:0,best:0,last:0,v:0,s:0}),p=t?Math.round(g/t*100):0;r.n++;r.last=p;r.best=Math.max(r.best,p);r.v+=v;r.s=s;try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}}
+function startT(){clearInterval(TI);T0=Date.now();const lim=num(($("tl")||{}).value)*60;att.lim=lim;
+TI=setInterval(()=>{if(!att||att.done){clearInterval(TI);return}const e=Math.floor((Date.now()-T0)/1000),r=lim?lim-e:e,el=$("tm");if(el){el.textContent=(lim?"Time left ":"Time ")+Math.floor(Math.abs(r)/60)+":"+String(Math.abs(r)%60).padStart(2,"0");el.style.color=lim&&r<60?"var(--bad)":""}if(lim&&r<=0){clearInterval(TI);submitA()}},1000)}
+function dashHTML(){let tot=0,cnt=0;const cell=id=>{const r=P[id];if(!r)return '<td>–</td><td>–</td>';return `<td>${r.best}%<div class="bar" style="background:${r.best>=80?'#16a34a':r.best>=50?'#f59e0b':'#dc2626'};width:${r.best}%"></div></td><td>${r.n}</td>`};
+const rows=LESSONS.map(l=>{[l.id,l.id+'b'].forEach(i=>{if(P[i]){tot+=P[i].best;cnt++}});const b=Math.max((P[l.id]||{}).best||0,(P[l.id+'b']||{}).best||0),st=!P[l.id]&&!P[l.id+'b']?'Not started':b>=80?'Mastered':b>=50?'Developing':'Needs work';return `<tr><td>${l.t}</td>${cell(l.id)}${l.qs2?cell(l.id+'b'):'<td>–</td><td>–</td>'}<td>${st}</td></tr>`}).join("");
+return `<div class="card"><h2>My progress</h2><p>Average of best scores: <b>${cnt?Math.round(tot/cnt):0}%</b> over ${cnt} attempted set(s). Window exits recorded: ${Object.values(P).reduce((a,r)=>a+(r.v||0),0)}. Saved in this browser. 80% or more = Mastered, 50% to 79% = Developing.</p><div style="overflow-x:auto"><table><tr><th>Lesson</th><th>Set A best</th><th>Tries</th><th>Set B best</th><th>Tries</th><th>Status</th></tr>${rows}</table></div><p><button class="b o" id="rb" onclick="rst()">Reset progress</button></p></div>`}
+function rst(){const b=$("rb");if(b.dataset.c){P={};try{localStorage.removeItem(PK)}catch(e){}prog()}else{b.dataset.c=1;b.textContent="Click again to erase all progress"}}
+function prog(){cur=-1;nav();$("main").innerHTML=dashHTML()}
+const MAXV=3;
+function forceSubmit(){$("frz").style.display="none";if(att&&!att.done){att.auto=true;submitA()}}
+document.addEventListener("keydown",ev=>{if(ex&&att&&!att.done&&(ev.key=="F5"||ev.key=="F12"||((ev.ctrlKey||ev.metaKey)&&/[rpsuf]/i.test(ev.key))||(ev.ctrlKey&&ev.shiftKey&&/[ijc]/i.test(ev.key)))){ev.preventDefault();warn()}});
+window.addEventListener("beforeunload",ev=>{if(ex&&att&&!att.done){ev.preventDefault();ev.returnValue=""}});
+const MAS=`<svg viewBox="0 0 200 200" width="170" role="img" aria-label="Penny the mascot"><defs><radialGradient id="pg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe27a"/><stop offset=".6" stop-color="#ffb02e"/><stop offset="1" stop-color="#e07b00"/></radialGradient></defs><ellipse cx="100" cy="190" rx="55" ry="8" fill="rgba(0,0,0,.2)"/><circle cx="100" cy="108" r="74" fill="url(#pg)"/><ellipse cx="72" cy="68" rx="22" ry="11" fill="#fff" opacity=".45" transform="rotate(-25 72 68)"/><circle cx="76" cy="104" r="17" fill="#fff"/><circle cx="124" cy="104" r="17" fill="#fff"/><circle cx="80" cy="107" r="9" fill="#2b2250"/><circle cx="120" cy="107" r="9" fill="#2b2250"/><circle cx="83" cy="103" r="3.5" fill="#fff"/><circle cx="123" cy="103" r="3.5" fill="#fff"/><path d="M78 138 Q100 158 122 138" stroke="#7a3b00" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="56" cy="128" r="9" fill="#ff8a8a" opacity=".6"/><circle cx="144" cy="128" r="9" fill="#ff8a8a" opacity=".6"/><path d="M100 6l7 15 17 2-13 11 4 17-15-9-15 9 4-17-13-11 17-2z" fill="#fff6c9" stroke="#e07b00" stroke-width="3"/></svg>`;
+const LB=["Balance Scale","Debit-Credit Rules","Bank Reconciler","Depreciation Studio","Profit Builder","Ratio Compare","Principle Detective","Profit Sharing","Goodwill Gains","Share Issue","Cash Flow Bridge","Factory Cost Builder","Variance Lab","NPV Explorer"],LV=[["IGCSE",0,7],["AS Level",7,10],["A Level",10,14]];
+const HELP={freeze:["Frozen exam window","When you press Start, the exam opens in a full-screen frozen window and the page behind it cannot scroll. If you switch tab, click away or leave full screen, the screen freezes and the exit is counted. You may leave 3 times. The fourth exit submits your attempt automatically."],paste:["No copy-paste","Pasting, copying, cutting, dropping text and right-click are blocked on every answer box. Type your own answers: choose the account, then type the amount."],timer:["Timer and exits","Pick Off, 15 minutes or 30 minutes before you start. With a limit, the clock counts down, turns red in the last minute and submits automatically at zero."],marking:["How marking works","After you submit, every answer is marked. A journal line earns a full mark for the right account, side and amount, and half a mark when the account and side are right but the amount is wrong. Some questions accept equivalent accounts. You then see your mistakes, the missing entries and a numbered worked solution."],save:["Saving progress","Your best scores are saved in this browser each time you submit. Open My progress to see best scores, tries, window exits and a status: Mastered at 80% or more, Developing at 50% to 79%."]};
+function dd(t,c){return `<div class="dd"><button class="rb" onclick="tg(this)">${t} ▾</button><div class="mn">${c}</div></div>`}
+function cl(){document.querySelectorAll(".dd.open").forEach(d=>d.classList.remove("open"))}
+function tg(b){const d=b.parentNode,o=d.classList.contains("open");cl();if(!o)d.classList.add("open")}
+document.addEventListener("click",e=>{if(e.target.closest&&!e.target.closest(".dd"))cl()});
+function ribbon(){const sh=t=>t.replace(/^\d+\.\s*/,"").replace(/\s*\((AS|A2)\)$/,"");
+const les=LV.map(v=>`<div class="mh">${v[0]}</div>`+LESSONS.slice(v[1],v[2]).map((l,k)=>`<a onclick="go(${v[1]+k});cl()">${v[1]+k+1}. ${sh(l.t)}</a>`).join("")).join("");
+const pra=`<div class="mh">Start a frozen attempt</div>`+LESSONS.map((l,i)=>`<div class="pr"><span>${i+1}. ${sh(l.t)}</span><button onclick="pa(${i},1)">A</button>${l.qs2?`<button onclick="pa(${i},2)">B</button>`:""}</div>`).join("");
+const lab=LB.map((n,i)=>`<a onclick="lb(${i})">🧪 ${i+1}. ${n}</a>`).join("");
+const hlp=Object.keys(HELP).map(k=>`<a onclick="hp('${k}')">${HELP[k][0]}</a>`).join("");
+$("rib").innerHTML=`<a class="brand" onclick="home()"><span class="logo">★</span> myA Star</a><div class="rl"><button class="rb" onclick="home()">🏠 Home</button>${dd("📚 Lessons",les)}${dd("✏️ Practice",pra)}${dd("🧪 Labs",lab)}<button class="rb" onclick="cl();prog()">📊 My progress</button>${dd("🛡️ Rules and help",hlp)}</div>`}
+function pa(i,s){cl();go(i);start(s==2?2:undefined)}
+function lb(i){go(i);cl();const e=document.getElementById("lab");if(e&&e.scrollIntoView)e.scrollIntoView({behavior:"smooth"})}
+function hp(k){cur=-3;nav();cl();$("main").innerHTML=`<div class="card"><h2>${HELP[k][0]}</h2><p>${HELP[k][1]}</p><button class="b" onclick="home()">Back to home</button></div>`}
+function home(){cur=-2;nav();cl();const S=x=>`<div class="st"><div class="big">${x[0]}</div><b>${x[1]}</b><br>${x[2]}</div>`;
+$("main").innerHTML=`<div class="card hero"><div class="mas">${MAS}</div><div style="flex:1 1 300px"><h1>Welcome to myA Star</h1><p>A friendly lab where Accounting finally makes sense. Penny guides you through 17 lessons, tagged for IGCSE, AS and A Level, from the accounting equation to investment appraisal, with clear explanations, hands-on tools and exam-style practice that marks every mistake and shows the full solution.</p><button class="b g" onclick="go(0)">Start Lesson 1</button> <button class="b" onclick="prog()">My progress</button></div><div class="scene"><div class="cube"><div class="f1">Assets</div><div class="f2">Capital</div><div class="f3">Liabilities</div><div class="f4">Debit</div><div class="f5">Credit</div><div class="f6">Profit</div></div></div></div>
+<div class="card"><h2>How every lesson works</h2><div class="grid4">${[["📖","1. Learn","Explanations with formulas, tables and step-by-step methods."],["🧪","2. Explore","Change the figures in a hands-on lab and watch the answer move."],["✏️","3. Attempt","A frozen exam window where you type your own journals, ledgers and statements."],["🔍","4. Review","See each mistake, the missing entries and a numbered worked solution."]].map(S).join("")}</div></div>
+<div class="card"><h2>What is in the ribbon above</h2><div class="grid4">${[["🏠","Home","This page: a tour of the website."],["📚","Lessons","A dropdown of all 17 lessons grouped by syllabus: IGCSE 0452, AS Level 9706 and A Level 9706."],["✏️","Practice","Jump straight into Set A or Set B of any lesson in the frozen exam window."],["🧪","Labs","17 interactive tools, one per lesson, from the balance scale to the NPV explorer."],["📊","My progress","Best scores, tries, window exits and a Mastered, Developing or Needs work status."],["🛡️","Rules and help","How the frozen window, paste blocking, timer, marking and saving work."]].map(S).join("")}</div></div>
+<div class="card"><h2>Three levels, 17 lessons</h2><div class="grid4">${[["🌱","IGCSE 0452: 11 lessons","Equation, double entry, verification, adjustments, statements, ratios, principles."],["🚀","AS Level 9706: 12 lessons","Accounting system, verification, statements, partnerships, companies, ratios, costing."],["🏆","A Level 9706: 17 lessons","All AS content plus partnership changes, cash flow, manufacturing, variances, budgeting, investment appraisal and command words."]].map(S).join("")}</div><p><button class="b" onclick="go(0)">Open IGCSE</button> <button class="b" onclick="go(7)">Open AS</button> <button class="b" onclick="go(10)">Open A Level</button></p></div>`}
+
+const LVS=[["IGCSE","AS","A Level"],["IGCSE","AS","A Level"],["IGCSE","AS","A Level"],["IGCSE","AS","A Level"],["IGCSE","AS","A Level"],["IGCSE","AS","A Level"],["IGCSE","AS","A Level"],["IGCSE","AS","A Level"],["A Level"],["IGCSE","AS","A Level"],["A Level"],["IGCSE","A Level"],["A Level"],["A Level"],["IGCSE","AS","A Level"]];
+const SYN=[
+"IGCSE 1.2 · AS 1.2.1. Covered: assets, liabilities, equity and the accounting equation. Still to add: IGCSE 1.1 (book-keeping versus accounting, purposes of measuring profit).",
+"IGCSE 2.1, 3.1 · AS 1.2.1. Covered: double entry, ledger balancing, trial balance. Still to add: division of the ledger, business documents (2.2), books of prime entry, petty cash and discounts (2.3).",
+"IGCSE 3.1–3.3 · AS 1.4. Covered: errors, suspense, bank reconciliation. Still to add: control accounts (IGCSE 3.4, AS 1.4.4) and the effect of corrections on profit.",
+"IGCSE 4.2–4.4 · AS 1.3, 1.5.1. Covered: straight-line and reducing balance, accruals, prepayments, irrecoverable debts. Still to add: disposals, revaluation method, provision for doubtful debts, capital and revenue expenditure, inventory valuation.",
+"IGCSE 5.1 · AS 1.5.2. Covered: income statement and statement of financial position. Still to add: service businesses and incomplete records.",
+"IGCSE 6.1 · AS 1.6.2. Use the syllabus formulae only. Rate of inventory turnover = cost of sales ÷ average inventory (these questions give one inventory figure). ROCE and trade payables days are still to be added.",
+"IGCSE 7.1 · AS 1.2.1. Covered: 6 principles. Still to add: duality, materiality, money measurement, realisation, then objectivity and substance over form (AS). Policies (IGCSE 7.2) also to add.",
+"IGCSE 5.2 · AS 1.5.3. IGCSE does not examine admission, departure, dissolution or changes to the sharing ratio. Still to add: interest on partners’ loans and on drawings.",
+"A Level 3.1.2 only. Not examined at IGCSE or AS Level.",
+"IGCSE 5.3 · AS 1.5.4. IGCSE: share premium is not examined, so skip the premium parts. AS and A Level: no questions on preference shares, so skip the preference parts. Still to add: debentures, rights issues and the statement of changes in equity.",
+"A Level 3.1.5 and IAS 7 (3.2.1).",
+"IGCSE 5.5 · A Level 3.1.4. Factory profit and the provision for unrealised profit are A Level content.",
+"A Level 4.2–4.3. Still to add: labour, fixed overhead and sales variances, master, production and purchases budgets.",
+"A Level 4.4. Syllabus formula: ARR = average profit ÷ average investment × 100. No residual values and no discounted payback are set. IRR is still to be added.",
+"Command words from the syllabus (section 4). Use them with every lesson."];
+const CW=[["Advise","write down a suggested course of action in a given situation","IGCSE, AS/A"],["Allocate","charge overheads directly attributable to a cost centre to that centre","AS/A"],["Analyse","examine in detail to show meaning, identify elements and the relationship between them","IGCSE, AS/A"],["Apportion","charge overheads not directly attributable to a cost centre to other centres on an appropriate basis","AS/A"],["Assess","make an informed judgement","IGCSE, AS/A"],["Calculate","work out from given facts, figures or information","IGCSE, AS/A"],["Comment","give an informed opinion","IGCSE, AS/A"],["Compare","identify or comment on similarities and/or differences","IGCSE, AS/A"],["Consider","review and respond to given information","IGCSE"],["Contrast","identify or comment on differences","IGCSE, AS/A"],["Define","give a precise meaning","IGCSE, AS/A"],["Demonstrate","show how, or give an example","IGCSE"],["Describe","state the points of a topic; give characteristics and main features","IGCSE, AS/A"],["Develop","take forward to a more advanced stage or build on given information","IGCSE"],["Discuss","write about issues or topics in depth in a structured way","IGCSE, AS/A"],["Evaluate","judge or calculate the quality, importance, amount or value of something","IGCSE, AS/A"],["Examine","investigate closely, in detail","IGCSE"],["Explain","set out purposes or reasons; make relationships clear; say why or how, with evidence","IGCSE, AS/A"],["Give","produce an answer from a given source or from memory","IGCSE"],["Identify","name, select or recognise","IGCSE, AS/A"],["Justify","support a case with evidence or argument","IGCSE, AS/A"],["Outline","set out the main points","IGCSE"],["Predict","suggest what may happen based on available information","IGCSE"],["Prepare","present information in a suitable format","IGCSE, AS/A"],["Reapportion","recharge overheads from non-production cost centres on an appropriate basis","AS/A"],["Reconcile","process two sets of figures to confirm their agreement","AS/A"],["State","express in clear terms","IGCSE, AS/A"],["Suggest","apply knowledge to situations with a range of valid responses, to make proposals","IGCSE, AS/A"],["Summarise","select and present the main points, without detail","IGCSE"]];
+const mc=(l,a,s)=>({l,a,st:[s]});
+LESSONS.push({id:"l15",t:"15. Command Words & Exam Skills",tool:"cw",
+body:`<h2>Command Words and Exam Skills</h2>
+<p>The first word of an exam question tells you what to do. Using the wrong approach loses marks even when your accounting is right. The marks shown beside each part are a guide to how much detail to give.</p>
+<table><tr><th>Typical task</th><th>Command words</th></tr>
+<tr><td>Recall and recognise (mostly AO1)</td><td>State, Identify, Define, Give, Outline, Describe</td></tr>
+<tr><td>Work with figures and records (AO1, AO2)</td><td>Calculate, Prepare, Allocate, Apportion, Reapportion, Reconcile</td></tr>
+<tr><td>Analyse and select (AO2)</td><td>Analyse, Compare, Contrast, Examine</td></tr>
+<tr><td>Judge and recommend (AO3)</td><td>Evaluate, Assess, Justify, Advise, Comment, Suggest, Discuss</td></tr></table>
+<h3>Assessment objectives</h3>
+<p><b>AO1</b> knowledge and understanding, <b>AO2</b> analysis, <b>AO3</b> evaluation. In the written papers AO3 carries 15% (IGCSE Paper 2), 17% (AS Paper 2), 13% (Paper 3) and 28% (Paper 4), so judgement questions need a balanced answer with reasons. Open the Syllabus menu for papers, timings and weightings.</p>
+<h3>Method</h3><ol><li>Circle the command word.</li><li>Check the marks: roughly one point per mark.</li><li>For Evaluate, Justify and Advise give reasons on both sides, then a decision.</li><li>For Calculate and Prepare, show your working in the proper accounting format.</li></ol>`,
+qs:[{k:"m",p:"Match each meaning to its command word.",o:["Calculate","Define","Describe","Evaluate","Explain","Identify","Justify","State"],items:[
+mc("A. Work out from given facts, figures or information.","Calculate","Use the figures given and show your working."),
+mc("B. Give a precise meaning.","Define","Give the exact meaning of the term."),
+mc("C. State the points of a topic and give its characteristics and main features.","Describe","List the features; no need to give reasons."),
+mc("D. Judge or calculate the quality, importance, amount or value of something.","Evaluate","Weigh the points and reach a judgement."),
+mc("E. Set out purposes or reasons and say why or how, with evidence.","Explain","Give a reason and develop it."),
+mc("F. Name, select or recognise.","Identify","A short, direct answer is enough."),
+mc("G. Support a case with evidence or argument.","Justify","Give reasons that back up your decision."),
+mc("H. Express in clear terms.","State","A clear, brief statement.")]}],
+qs2:[{k:"m",p:"Match each meaning to its command word.",o:["Analyse","Assess","Comment","Compare","Contrast","Prepare","Reconcile","Suggest"],items:[
+mc("A. Examine in detail to show meaning, identify elements and the relationship between them.","Analyse","Break the information down and link the parts."),
+mc("B. Make an informed judgement.","Assess","Weigh the evidence and decide."),
+mc("C. Give an informed opinion.","Comment","Give a view backed by the information."),
+mc("D. Identify similarities and/or differences.","Compare","Look at both likenesses and differences."),
+mc("E. Identify differences only.","Contrast","Focus only on what is different."),
+mc("F. Present information in a suitable format.","Prepare","Use the correct accounting layout."),
+mc("G. Process two sets of figures to confirm their agreement.","Reconcile","For example a bank reconciliation."),
+mc("H. Apply knowledge to a situation with several valid responses, to make proposals.","Suggest","Put forward reasoned ideas.")]}]});
+LESSONS.forEach((l,i)=>{l.lv=LVS[i];l.syn=SYN[i]});
+LB.push("Command Word Decoder");
+const SY={IGCSE:{t:"Cambridge IGCSE Accounting 0452 (exams in 2026)",p:[["Paper 1: Multiple Choice","1 h 15 min","35","30%","All syllabus content. AO1 80%, AO2 20%."],["Paper 2: Structured Written","1 h 45 min","100","70%","Five questions of 20 marks on all content. AO1 60%, AO2 25%, AO3 15%."]],ao:[["AO1","Knowledge and understanding: facts, terms, principles, policies, procedures and techniques, and applying them.",65],["AO2","Analysis: select relevant data; order, analyse and present information in an appropriate accounting form.",25],["AO3","Evaluation: interpret and evaluate accounting information and draw reasoned conclusions.",10]]},
+AS:{t:"Cambridge International AS Level Accounting 9706 (exams 2026 to 2028)",p:[["Paper 1: Multiple Choice","1 h","30","28% of AS","30 questions on AS content: 22 financial, 8 cost and management. AO1 70%, AO2 30%."],["Paper 2: Fundamentals of Accounting","1 h 45 min","90","72% of AS","Four structured questions: Q1 30 marks, Q2 and Q3 15 marks (financial), Q4 30 marks (cost and management). AO1 60%, AO2 23%, AO3 17%."]],ao:[["AO1","Knowledge and understanding of financial and cost and management accounting; applying it and presenting outcomes.",63],["AO2","Analysis: analyse information; select, calculate and interpret relevant data; communicate outcomes.",25],["AO3","Evaluation: make informed recommendations and judgements using financial and non-financial data.",12]]},
+A:{t:"Cambridge International A Level Accounting 9706 (exams 2026 to 2028)",p:[["Paper 1: Multiple Choice","1 h","30","14% of A Level","AS content. AO1 70%, AO2 30%."],["Paper 2: Fundamentals of Accounting","1 h 45 min","90","36% of A Level","AS content, four structured questions. AO1 60%, AO2 23%, AO3 17%."],["Paper 3: Financial Accounting","1 h 30 min","75","30%","Three questions of 25 marks on A Level financial accounting; AS assumed. AO1 54%, AO2 33%, AO3 13%."],["Paper 4: Cost and Management Accounting","1 h","50","20%","Two questions of 25 marks on section 4; AS assumed. AO1 44%, AO2 28%, AO3 28%."]],ao:[["AO1","Knowledge and understanding of financial and cost and management accounting; applying it.",55],["AO2","Analysis: analyse information; select, calculate and interpret data.",30],["AO3","Evaluation: recommendations and judgements using financial and non-financial data.",15]]}};
+const COV={IGCSE:[["1.1","Purpose of accounting","○",""],["1.2","The accounting equation","✔","1"],["2.1","Double entry and ledgers","◐","2"],["2.2","Business documents","○",""],["2.3","Books of prime entry, petty cash, discounts","○",""],["3.1","Trial balance and errors","✔","2, 3"],["3.2","Correction of errors, suspense","✔","3"],["3.3","Bank reconciliation","✔","3"],["3.4","Control accounts","○",""],["4.1","Capital and revenue expenditure","○",""],["4.2","Depreciation and disposals","◐","4"],["4.3","Accruals and prepayments","◐","4"],["4.4","Irrecoverable and doubtful debts","◐","4"],["4.5","Inventory valuation","○",""],["5.1","Sole traders","◐","5"],["5.2","Partnerships","◐","8"],["5.3","Limited companies","◐","10"],["5.4","Clubs and societies","○",""],["5.5","Manufacturing accounts","✔","12"],["5.6","Incomplete records","○",""],["6.1","Accounting ratios","◐","6"],["6.2–6.5","Interpretation, inter-firm, users, limitations","○",""],["7.1","Accounting principles","◐","7"],["7.2","Accounting policies","○",""]],
+AS:[["1.1","Types of business entity","○",""],["1.2","The accounting system","◐","1, 2, 7"],["1.3","Non-current assets","◐","4"],["1.4","Reconciliation and verification","◐","3"],["1.5","Preparation of financial statements","◐","4, 5, 8, 10"],["1.6","Analysis and communication","◐","6"],["2.1","Costs and cost behaviour","◐","16"],["2.2","Traditional costing: absorption, marginal, CVP","◐","17"]],
+A:[["3.1","Financial statements: partnerships, manufacturing, cash flow","◐","9, 11, 12"],["3.2","IAS, ethics, auditing","○",""],["3.3","Business acquisition and merger","○",""],["3.4","Computerised accounting systems","○",""],["3.5","Investment ratios and further analysis","○",""],["4.1","Activity based costing","○",""],["4.2","Standard costing","◐","13"],["4.3","Budgeting and budgetary control","◐","13"],["4.4","Investment appraisal","◐","14"]]};
+function sylPage(k){cur=-4;nav();cl();const D=SY[k],cv=k=="A"?COV.AS.concat(COV.A):COV[k],n=s=>cv.filter(c=>c[2]==s).length;
+$("main").innerHTML=`<div class="card"><h2>${D.t}</h2><h3>Papers</h3><div style="overflow-x:auto"><table><tr><th>Paper</th><th>Time</th><th>Marks</th><th>Weight</th><th>Content and AOs</th></tr>${D.p.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div><h3>Assessment objectives</h3><table><tr><th>AO</th><th>What it tests</th><th>Weight</th></tr>${D.ao.map(a=>`<tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td>${a[2]}%<div class="bar" style="background:#2563eb;width:${a[2]}%"></div></td></tr>`).join("")}</table><p><button class="b" onclick="cwPage()">See command words</button></p></div>
+<div class="card"><h3>Syllabus coverage on this site</h3><p>✔ built: ${n("✔")} · ◐ partly built: ${n("◐")} · ○ still to build: ${n("○")}</p><div style="overflow-x:auto"><table><tr><th>Topic</th><th>Title</th><th>Status</th><th>Lesson</th></tr>${cv.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td class="stc">${c[2]}</td><td>${c[3]||"–"}</td></tr>`).join("")}</table></div></div>`}
+function cwPage(){cur=-4;nav();cl();$("main").innerHTML=`<div class="card"><h2>Command words</h2><p>Taken from the IGCSE 0452 and AS and A Level 9706 syllabi. Practise them in Lesson 15.</p><div style="overflow-x:auto"><table><tr><th>Word</th><th>What it means</th><th>Used in</th></tr>${CW.map(w=>`<tr><td><b>${w[0]}</b></td><td>${w[1]}</td><td>${w[2]}</td></tr>`).join("")}</table></div><p><button class="b g" onclick="go(14)">Practise in Lesson 15</button></p></div>`}
+function cwLab(){$("lab").innerHTML=`<p>Pick a command word to see what it asks for.</p><select id="cws" onchange="cwd()">${CW.map((w,i)=>`<option value="${i}">${w[0]}</option>`).join("")}</select><div id="cwv" class="sol"></div>`;cwd()}
+function cwd(){const w=CW[+$("cws").value||0];$("cwv").innerHTML=`<b>${w[0]}</b>: ${w[1]}.<br>Used in: ${w[2]}.`}
+function ribbon(){const sh=t=>t.replace(/^\d+\.\s*/,""),G=[["IGCSE","IGCSE 0452"],["AS","AS Level 9706"],["A Level","A Level 9706"]];
+const les=G.map(g=>`<div class="mh">${g[1]}</div>`+LESSONS.map((l,i)=>(l.lv||[]).includes(g[0])?`<a onclick="go(${i});cl()">${i+1}. ${sh(l.t)}</a>`:"").join("")).join("");
+const pra=`<div class="mh">Start a frozen attempt</div>`+LESSONS.map((l,i)=>`<div class="pr"><span>${i+1}. ${sh(l.t)}</span><button onclick="pa(${i},1)">A</button>${l.qs2?`<button onclick="pa(${i},2)">B</button>`:""}</div>`).join("");
+const lab=LB.map((n,i)=>`<a onclick="lb(${i})">🧪 ${i+1}. ${n}</a>`).join(""),hlp=Object.keys(HELP).map(k=>`<a onclick="hp('${k}')">${HELP[k][0]}</a>`).join("");
+const syl=[["IGCSE","IGCSE 0452: papers, objectives, coverage"],["AS","AS Level 9706: papers, objectives, coverage"],["A","A Level 9706: papers, objectives, coverage"]].map(x=>`<a onclick="sylPage('${x[0]}')">${x[1]}</a>`).join("")+`<a onclick="cwPage()">Command words</a>`;
+$("rib").innerHTML=`<a class="brand" onclick="home()"><span class="logo">★</span> myA Star</a><div class="rl"><button class="rb" onclick="home()">🏠 Home</button>${dd("📚 Lessons",les)}${dd("📘 Syllabus",syl)}${dd("✏️ Practice",pra)}${dd("🧪 Labs",lab)}<button class="rb" onclick="cl();prog()">📊 My progress</button>${dd("🛡️ Rules and help",hlp)}</div>`}
+
+const N=(l,a,...st)=>({l,a,st});
+const CLS=["Fixed","Variable","Semi-variable","Stepped"],DEC=["Accept","Reject","Keep","Close"];
+LESSONS.push({id:"l16",t:"16. Costs and Cost Behaviour",tool:"cb",lv:["AS","A Level"],syn:"AS 2.1.1. Covered: direct and indirect, fixed, variable, semi-variable and stepped costs, FIFO and AVCO (periodic). Still to add: perpetual inventory records, labour costs and just-in-time in depth.",
+body:`<h2>Costs and Cost Behaviour</h2>
+<p>Managers need to know how costs behave when output changes, to set prices and make decisions.</p>
+<table><tr><th>Cost</th><th>Behaviour</th><th>Example</th></tr>
+<tr><td>Fixed</td><td>Same total at any output (in the relevant range)</td><td>Factory rent, straight-line depreciation</td></tr>
+<tr><td>Variable</td><td>Total rises in proportion to output</td><td>Raw materials, piece-rate wages</td></tr>
+<tr><td>Semi-variable</td><td>Fixed part plus a variable part</td><td>Phone line rental plus calls</td></tr>
+<tr><td>Stepped</td><td>Fixed, then jumps at a threshold</td><td>One supervisor per 20 workers</td></tr></table>
+<div class="f">Total cost = Fixed cost + (Variable cost per unit × Units)<br>Cost per unit = Total cost ÷ Units (it falls as output rises, because fixed cost is spread)</div>
+<p><b>Direct costs</b> can be traced to a unit (materials, labour in the product). <b>Indirect costs</b> cannot (rent, supervision).</p>
+<h3>Inventory valuation</h3>
+<table><tr><th>Method</th><th>Closing inventory is valued at</th></tr>
+<tr><td>FIFO (first in, first out)</td><td>The latest purchase prices</td></tr>
+<tr><td>AVCO (weighted average cost)</td><td>Average cost = total cost of goods available ÷ total units</td></tr></table>
+<p>Cost of goods sold = goods available − closing inventory. <b>Just in time</b> keeps inventory very low by receiving materials only when needed: less storage cost, but supply delays stop production.</p>`,
+qs:[{k:"n",p:"Fixed costs are $12,000 a month and variable cost is $5 per unit. 3,000 units are made. A separate semi-variable cost has $400 fixed plus $2 per unit.",items:[
+N("A. Total variable cost",15000,"3,000 × 5 = 15,000."),N("B. Total cost",27000,"12,000 + 15,000 = 27,000."),N("C. Cost per unit",9,"27,000 ÷ 3,000 = $9."),N("D. Semi-variable cost at 150 units",700,"400 + 2 × 150 = 700.")]},
+{k:"n",p:"Periodic inventory. Opening 100 units at $10. Purchases: 200 units at $12, then 100 units at $14. 250 units are sold, so 150 remain.",items:[
+N("A. Closing inventory, FIFO",2000,"FIFO closing inventory is the latest purchases: 100 × 14 + 50 × 12.","1,400 + 600 = 2,000."),
+N("B. Closing inventory, AVCO",1800,"Total cost = 1,000 + 2,400 + 1,400 = 4,800 for 400 units: average $12.","150 × 12 = 1,800."),
+N("C. Cost of goods sold, FIFO",2800,"Goods available 4,800 − closing 2,000 = 2,800."),N("D. Cost of goods sold, AVCO",3000,"4,800 − 1,800 = 3,000.")]},
+{k:"m",p:"Classify each cost by behaviour.",o:CLS,items:[
+N("A. Factory rent","Fixed","Does not change with output."),N("B. Raw materials per unit","Variable","Rises in proportion to units."),N("C. Phone bill: line rental plus calls","Semi-variable","Fixed part plus variable part."),N("D. One supervisor hired for every 20 workers","Stepped","Jumps at each threshold."),N("E. Straight-line depreciation","Fixed","Same charge each year."),N("F. Piece-rate wages","Variable","Paid per unit made.")]}],
+qs2:[{k:"n",p:"Fixed costs are $20,000 a month and variable cost is $8 per unit. 4,000 units are made. A separate semi-variable cost has $250 fixed plus $1.50 per unit.",items:[
+N("A. Total variable cost",32000,"4,000 × 8 = 32,000."),N("B. Total cost",52000,"20,000 + 32,000 = 52,000."),N("C. Cost per unit",13,"52,000 ÷ 4,000 = $13."),N("D. Semi-variable cost at 200 units",550,"250 + 1.50 × 200 = 550.")]},
+{k:"n",p:"Periodic inventory. Opening 100 units at $8. Purchases: 100 units at $10, then 100 units at $12. 200 units are sold, so 100 remain.",items:[
+N("A. Closing inventory, FIFO",1200,"The latest purchase: 100 × 12 = 1,200."),N("B. Closing inventory, AVCO",1000,"Total cost 800 + 1,000 + 1,200 = 3,000 for 300 units: $10 each.","100 × 10 = 1,000."),
+N("C. Cost of goods sold, FIFO",1800,"3,000 − 1,200 = 1,800."),N("D. Cost of goods sold, AVCO",2000,"3,000 − 1,000 = 2,000.")]},
+{k:"m",p:"Classify each cost by behaviour.",o:CLS,items:[
+N("A. Factory insurance","Fixed","Same whatever the output."),N("B. Packaging per unit","Variable","Rises with units."),N("C. Electricity: standing charge plus usage","Semi-variable","Fixed plus variable."),N("D. An extra delivery van for every 500 units","Stepped","Jumps at each threshold."),N("E. Sales commission as a % of sales","Variable","Moves with sales."),N("F. Salaried manager","Fixed","Same pay each month.")]}]});
+LESSONS.push({id:"l17",t:"17. Absorption and Marginal Costing",tool:"be",lv:["AS","A Level"],syn:"AS 2.2.2–2.2.4. Covered: overhead absorption, under and over absorption, contribution, break-even, margin of safety, target profit, profit reconciliation, simple decisions. Still to add: apportioning overheads between departments, job and batch costing, non-financial factors.",
+body:`<h2>Absorption and Marginal Costing</h2>
+<h3>Absorption costing</h3>
+<p>Every product takes a share of all production overheads using an <b>overhead absorption rate</b> (OAR).</p>
+<div class="f">OAR = Budgeted overheads ÷ Budgeted activity (e.g. direct labour hours)<br>Overhead absorbed = OAR × Actual activity<br>Under absorbed = Actual overhead − Absorbed (profit is overstated until corrected)<br>Over absorbed = Absorbed − Actual overhead</div>
+<h3>Marginal costing and break-even</h3>
+<div class="f">Contribution per unit = Selling price − Variable cost<br>Break-even units = Fixed costs ÷ Contribution per unit<br>Contribution to sales ratio = Contribution ÷ Selling price × 100<br>Margin of safety = Actual (or budgeted) sales − Break-even sales<br>Units for target profit = (Fixed costs + Target profit) ÷ Contribution per unit</div>
+<h3>Absorption versus marginal profit</h3>
+<p>If production exceeds sales, absorption costing carries some fixed overhead forward in closing inventory, so its profit is higher: <b>Difference = change in inventory units × fixed overhead per unit</b>.</p>
+<h3>Decisions</h3>
+<ul><li>Accept a special order if its price exceeds variable cost and there is spare capacity.</li><li>Keep a product with positive contribution even if it shows a loss, when its fixed costs continue anyway.</li><li>Close a unit only if it saves more than it contributes.</li></ul>`,
+qs:[{k:"n",p:"Budgeted overheads $60,000 and budgeted direct labour hours 12,000. Actual hours 11,000 and actual overheads $58,000.",items:[
+N("A. Overhead absorption rate per hour",5,"60,000 ÷ 12,000 = $5."),N("B. Overhead absorbed",55000,"11,000 × 5 = 55,000."),N("C. Under absorbed (size only)",3000,"Actual 58,000 − absorbed 55,000 = 3,000 under absorbed.")]},
+{k:"n",p:"Selling price $20, variable cost $12, fixed costs $24,000. 4,000 units are sold. Target profit is $16,000.",items:[
+N("A. Contribution per unit",8,"20 − 12 = 8."),N("B. Break-even units",3000,"24,000 ÷ 8 = 3,000."),N("C. Break-even sales value",60000,"3,000 × 20 = 60,000."),N("D. Contribution to sales ratio (%)",40,"8 ÷ 20 × 100 = 40%."),N("E. Margin of safety in units",1000,"4,000 − 3,000 = 1,000."),N("F. Units needed for the target profit",5000,"(24,000 + 16,000) ÷ 8 = 5,000.")]},
+{k:"n",p:"5,000 units were made and 4,000 sold. There was no opening inventory. Fixed overhead absorbed is $3 per unit.",items:[
+N("A. Increase in inventory (units)",1000,"5,000 − 4,000 = 1,000."),N("B. By how much is absorption profit higher than marginal profit?",3000,"1,000 × 3 = 3,000 of fixed overhead sits in closing inventory.")]},
+{k:"m",p:"Decide what to do in each case.",o:DEC,items:[
+N("A. Special order at $15 per unit; variable cost $12; spare capacity","Accept","Contribution is $3 per unit."),N("B. Special order at $10 per unit; variable cost $12","Reject","Each unit loses $2."),N("C. Product contributes $5,000 but shows a $2,000 loss after $7,000 of fixed costs that continue anyway","Keep","Closing it would lose the $5,000 contribution."),N("D. Product with negative contribution of $3,000; closing it saves no fixed costs","Close","It loses money before any fixed costs.")]}],
+qs2:[{k:"n",p:"Budgeted overheads $90,000 and budgeted machine hours 15,000. Actual hours 16,000 and actual overheads $93,000.",items:[
+N("A. Overhead absorption rate per hour",6,"90,000 ÷ 15,000 = $6."),N("B. Overhead absorbed",96000,"16,000 × 6 = 96,000."),N("C. Over absorbed (size only)",3000,"Absorbed 96,000 − actual 93,000 = 3,000 over absorbed.")]},
+{k:"n",p:"Selling price $50, variable cost $30, fixed costs $60,000. 3,600 units are sold. Target profit is $20,000.",items:[
+N("A. Contribution per unit",20,"50 − 30 = 20."),N("B. Break-even units",3000,"60,000 ÷ 20 = 3,000."),N("C. Break-even sales value",150000,"3,000 × 50 = 150,000."),N("D. Contribution to sales ratio (%)",40,"20 ÷ 50 × 100 = 40%."),N("E. Margin of safety in units",600,"3,600 − 3,000 = 600."),N("F. Units needed for the target profit",4000,"(60,000 + 20,000) ÷ 20 = 4,000.")]},
+{k:"n",p:"6,000 units were made and 5,000 sold. There was no opening inventory. Fixed overhead absorbed is $4 per unit.",items:[
+N("A. Increase in inventory (units)",1000,"6,000 − 5,000 = 1,000."),N("B. By how much is absorption profit higher than marginal profit?",4000,"1,000 × 4 = 4,000.")]},
+{k:"m",p:"Decide what to do in each case.",o:DEC,items:[
+N("A. Special order at $22 per unit; variable cost $18; spare capacity","Accept","Contribution is $4 per unit."),N("B. Special order at $17 per unit; variable cost $18","Reject","Each unit loses $1."),N("C. Product contributes $8,000 but shows a $1,000 loss after $9,000 of fixed costs that continue anyway","Keep","Closing it would lose the $8,000 contribution."),N("D. Product with negative contribution of $2,000; closing it saves no fixed costs","Close","It loses money before fixed costs.")]}]});
+LB.push("Cost Behaviour Explorer","Break-even Studio");
+function cbLab(){$("lab").innerHTML=`<p>Change the figures and watch the cost per unit fall as output rises.</p><div class="row"><input id="cbf" value="12000" inputmode="decimal"><input id="cbv" value="5" inputmode="decimal"><input id="cbu" value="3000" inputmode="decimal"></div><div class="hd">Fixed cost, variable cost per unit, units</div><button class="b" onclick="cbd()">Calculate</button><div id="cbo"></div>`;cbd()}
+function cbd(){const f=num($("cbf").value),v=num($("cbv").value),u=num($("cbu").value),M=x=>money(Math.round(x*100)/100),mx=f+v*u*2||1;
+$("cbo").innerHTML=`<table><tr><th>Units</th><th>Fixed</th><th>Variable</th><th>Total</th><th>Per unit</th><th></th></tr>${[.5,1,1.5,2].map(k=>{const q=Math.round(u*k),t=f+v*q;return `<tr><td>${q}</td><td>${M(f)}</td><td>${M(v*q)}</td><td>${M(t)}</td><td>${q?M(t/q):"–"}</td><td style="width:25%"><div class="bar" style="background:#2563eb;width:${Math.min(100,t/mx*100)}%"></div></td></tr>`}).join("")}</table>`}
+function beLab(){$("lab").innerHTML=`<p>Enter the product figures to find the break-even point.</p><div class="row"><input id="bp" value="20" inputmode="decimal"><input id="bv" value="12" inputmode="decimal"><input id="bf" value="24000" inputmode="decimal"></div><div class="hd">Selling price, variable cost per unit, fixed costs</div><div class="row"><input id="bu" value="4000" inputmode="decimal"><input id="bt" value="16000" inputmode="decimal"></div><div class="hd">Units sold, target profit</div><button class="b" onclick="bed()">Calculate</button><div id="beo"></div>`;bed()}
+function bed(){const p=num($("bp").value),v=num($("bv").value),f=num($("bf").value),u=num($("bu").value),t=num($("bt").value),c=p-v;
+if(c<=0){$("beo").innerHTML=`<p class="no">Contribution is not positive, so the product can never break even.</p>`;return}
+const be=f/c,pr=u*c-f,M=x=>Math.round(x*100)/100,w=x=>Math.max(0,Math.min(100,x/Math.max(u,be,1)*100));
+$("beo").innerHTML=`<table><tr><td>Contribution per unit</td><td>${money(M(c))}</td></tr><tr><td>Break-even units</td><td>${M(be).toLocaleString()}</td></tr><tr><td>Break-even sales</td><td>${money(M(be*p))}</td></tr><tr><td>Contribution to sales ratio</td><td>${M(c/p*100)}%</td></tr><tr><td>Margin of safety (units)</td><td>${M(u-be).toLocaleString()}</td></tr><tr><td>Profit at ${u.toLocaleString()} units</td><td class="${pr>=0?'ok':'no'}">${money(M(pr))}</td></tr><tr><td>Units for target profit</td><td>${M((f+t)/c).toLocaleString()}</td></tr></table><div class="hd">Break-even point against units sold</div><div class="bar" style="background:#dc2626;width:${w(be)}%"></div><div class="bar" style="background:#16a34a;width:${w(u)}%"></div>`}
+
+let cur=0,tries={}
+
+,viol=0,att=null,ex=false;
+const $=id=>document.getElementById(id);
+function nav(){ $("nav").innerHTML=`<button class="${cur==-1?'on':''}" onclick="prog()">My progress</button>`+LESSONS.map((l,i)=>`<button class="${i==cur?'on':''}" onclick="go(${i})">${l.t}</button>`).join("")+`<div class="soon">All 17 lessons are available.</div>`}
+function go(i){cur=i;nav();show()}
+function show(){const L=LESSONS[cur];
+$("main").innerHTML=`<div class="card"><div class="chips">${(L.lv||[]).map(x=>`<span class="chip">${x}</span>`).join("")}</div>${L.syn?`<div class="syn">📌 Syllabus: ${L.syn}</div>`:""}${L.body}</div><div class="card"><h3>Interactive lab</h3><div id="lab"></div></div>
+<div class="card"><h3>Practice: exam-style attempt</h3><p>The attempt opens in a frozen full-screen window. Pasting, copying and right-click are blocked, so type your own answers. After you submit you see your mistakes and the full worked solution. ${tries[L.id]!=null?`<br><b>Set A score: ${tries[L.id]}</b>`:''}${tries[L.id+"b"]!=null?`<br><b>Set B score: ${tries[L.id+"b"]}</b>`:''}</p><p>Timer: <select id="tl" style="max-width:200px"><option value="0">Off (count up)</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select> The attempt is submitted automatically when time runs out.</p><button class="b g" onclick="start()">Start Set A</button>${L.qs2?'<button class="b g" onclick="start(2)">Start Set B (new questions)</button>':''}</div>`;
+lab(L.tool)}
+function lab(t){const el=$("lab");
+if(t=="eq"){window.S={a:0,c:0,l:0};
+const T=[["Owner invests $5,000 cash",5000,5000,0],["Buy equipment $2,000 on credit",2000,0,2000],["Pay supplier $1,000 cash",-1000,0,-1000],["Owner draws $500",-500,-500,0],["Earn $800 fees in cash",800,800,0]];
+el.innerHTML=`<div class="tools">${T.map((x,i)=>`<button class="b" onclick="tx(${i})">${x[0]}</button>`).join("")}<button class="b o" onclick="S={a:0,c:0,l:0};draw()">Reset</button></div><div id="eqv"></div>`;window.T=T;draw()}
+else if(t=="bank"){bankLab()}else if(t=="dep"){depLab()}else if(t=="is"){isLab()}else if(t=="rt"){rtLab()}else if(t=="pr"){prLab()}else if(t=="pt"){ptLab()}else if(t=="gw"){gwLab()}else if(t=="sh"){shLab()}else if(t=="cf"){cfLab()}else if(t=="mf"){mfLab()}else if(t=="vr"){vrLab()}else if(t=="nv"){nvLab()}else if(t=="cw"){cwLab()}else if(t=="cb"){cbLab()}else if(t=="be"){beLab()}else{el.innerHTML=`<p>Pick an account type to see which side increases it.</p><div class="tools">${[["Asset","Dr","Cr"],["Expense","Dr","Cr"],["Drawings","Dr","Cr"],["Liability","Cr","Dr"],["Capital","Cr","Dr"],["Income","Cr","Dr"]].map(x=>`<button class="b" onclick="rule('${x[0]}','${x[1]}','${x[2]}')">${x[0]}</button>`).join("")}</div><div id="rv" class="sol">Choose a type.</div>`}}
+function tx(i){const x=T[i];S.a+=x[1];S.c+=x[2];S.l+=x[3];draw()}
+function draw(){const r=S.a==S.c+S.l,m=Math.max(S.a,S.c+S.l,1);const tilt=0;
+$("eqv").innerHTML=`<div class="eq"><div>Assets<br>${money(S.a)}<div class="bar" style="background:#16a34a;width:${S.a/m*100}%"></div></div><span>=</span><div>Capital<br>${money(S.c)}<div class="bar" style="background:#2563eb;width:${S.c/m*100}%"></div></div><span>+</span><div>Liabilities<br>${money(S.l)}<div class="bar" style="background:#dc2626;width:${S.l/m*100}%"></div></div></div><p style="text-align:center">${r?"✔ Balanced: every transaction changed two sides equally.":"Not balanced"}</p>`}
+function rule(t,inc,dec){$("rv").innerHTML=`<b>${t}</b>: increases on the <b>${inc==="Dr"?"debit (left)":"credit (right)"}</b>, decreases on the <b>${dec==="Dr"?"debit (left)":"credit (right)"}</b>.`}
+
+/* ---------- Locked attempt ---------- */
+function blockers(root){["paste","copy","cut","drop","contextmenu","dragstart"].forEach(e=>root.addEventListener(e,ev=>{ev.preventDefault();warn()}));
+root.addEventListener("beforeinput",ev=>{if(/Paste|Drop/.test(ev.inputType||"")){ev.preventDefault();warn()}});
+root.addEventListener("keydown",ev=>{if((ev.ctrlKey||ev.metaKey)&&/[vcxa]/i.test(ev.key)&&ev.target.tagName!="BODY"){ev.preventDefault();warn()}})}
+function warn(){const w=$("w");if(w){w.textContent="Pasting and copying are blocked. Type your own answer.";setTimeout(()=>w.textContent="",2500)}}
+async function start(s){const L0=LESSONS[cur],L=(s==2&&L0.qs2)?{...L0,qs:L0.qs2,id:L0.id+"b",t:L0.t+" (Set B)"}:L0;att={L,done:false};viol=0;ex=true;
+try{await document.documentElement.requestFullscreen()}catch(e){}
+document.body.style.overflow="hidden";$("lock").style.display="block";$("lock").scrollTop=0;
+let h=`<div class="card"><b>${L.t}</b> – attempt <span id="w" style="color:var(--bad);margin-left:8px"></span><span id="tm" style="float:right;font-weight:700"></span></div>`;
+L.qs.forEach((q,qi)=>{h+=`<div class="card q"><div class="t">Question ${qi+1}</div><p>${q.p}</p>`;
+if(q.k=="j"){h+=`<div class="hd">Journal / ledger entries (one account per line, amount in Dr or Cr column)</div><div class="j hd"><span>Account</span><span>Debit $</span><span>Credit $</span></div>`;
+for(let r=0;r<q.e.length+2;r++)h+=`<div class="j"><select id="a${qi}_${r}"><option value="">– choose –</option>${ACCTS.map(a=>`<option>${a}</option>`).join("")}</select><input id="d${qi}_${r}" inputmode="decimal" autocomplete="off"><input id="c${qi}_${r}" inputmode="decimal" autocomplete="off"></div>`}
+else if(q.k=="t")h+=tBuild(q,qi);else if(q.k=="m")q.items.forEach((it,i)=>{h+=`<div class="row"><span style="flex:1 1 260px">${it.l}</span><select id="n${qi}_${i}" style="max-width:220px"><option value="">– choose –</option>${q.o.map(o=>`<option>${o}</option>`).join("")}</select></div>`});else q.items.forEach((it,i)=>{h+=`<div class="row"><span style="flex:1 1 260px">${it.l}</span><input id="n${qi}_${i}" inputmode="decimal" autocomplete="off" placeholder="$"></div>`});
+h+=`</div>`});
+h+=`<div class="card"><label class="hd">Working area (type your own steps)</label><textarea id="wk" rows="4" style="width:100%;font:inherit;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></textarea><p><button class="b g" onclick="submitA()">Submit for marking</button> <button class="b o" id="qb" onclick="quit()">Abandon attempt</button></p></div>`;
+$("lockin").innerHTML=h;blockers($("lock"));startT()}
+function frozen(){if(!(ex&&att&&!att.done)||$("frz").style.display=="flex")return;viol++;if(viol>MAXV){forceSubmit();return}$("fm").innerHTML=`Exit ${viol} of ${MAXV} allowed. ${viol==MAXV?"<b>Final warning: one more exit and your attempt is submitted automatically.</b>":"After "+MAXV+" exits your attempt is submitted automatically."}<br>Your answers are kept. Return to fullscreen to continue.`;$("frz").style.display="flex"}
+async function resume(){try{await document.documentElement.requestFullscreen()}catch(e){}$("frz").style.display="none"}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)frozen()});
+window.addEventListener("blur",()=>{if(!document.hidden)setTimeout(()=>{if(!document.hasFocus())frozen()},50)});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)frozen()});
+function leave(){ex=false;$("frz").style.display="none";document.body.style.overflow="";$("lock").style.display="none";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});show()}
+function quit(){const b=$("qb");if(b.dataset.c){att=null;leave()}else{b.dataset.c=1;b.textContent="Click again to confirm: answers will be lost"}}
+const num=v=>{const x=parseFloat(String(v).replace(/,/g,""));return isNaN(x)?0:x};
+function submitA(){const L=att.L;let got=0,tot=0,h=`<div class="card"><h2 id="sc"></h2><p>Window exits during the attempt: <b>${viol}</b> (limit ${MAXV})${att.auto?'<br><b>Auto-submitted: the exit limit was exceeded.</b>':''}</p></div>`;
+L.qs.forEach((q,qi)=>{h+=`<div class="card"><div class="t">Question ${qi+1}</div><p>${q.p}</p>`;
+if(q.k=="j"){const exp=q.e.map(x=>x.join("|")),mine=[];
+for(let r=0;r<q.e.length+2;r++){const a=$("a"+qi+"_"+r).value,d=num($("d"+qi+"_"+r).value),c=num($("c"+qi+"_"+r).value);if(a&&d)mine.push(["Dr",a,d]);if(a&&c)mine.push(["Cr",a,c])}
+const left=exp.slice();tot+=exp.length;h+=`<div class="hd">Your entries</div>`;
+if(!mine.length)h+=`<div class="no">No entries made</div>`;
+const al=a=>{for(const g of (q.eq||[]))if(g.includes(a))return g[0];return a},sp=s=>s.split("|");
+mine.forEach(m=>{if(left.indexOf(m.join("|"))<0){const e=left.find(s=>{const p=sp(s);return p[0]==m[0]&&al(p[1])==al(m[1])&&+p[2]==m[2]});if(e)m[1]=sp(e)[1]}});
+const avail=left.slice();mine.forEach(m=>{const i=avail.indexOf(m.join("|"));if(i>-1){avail.splice(i,1);m.ex=1}});
+mine.forEach(m=>{if(m.ex)return;const j=avail.findIndex(s=>{const p=sp(s);return p[0]==m[0]&&al(p[1])==al(m[1])});if(j>-1){const s=avail[j],p=sp(s);avail.splice(j,1);left.splice(left.indexOf(s),1);m.p=1;got+=.5;h+=`<div class="ok">½ ${m[0]} ${m[1]} ${money(m[2])}: right account and side, wrong amount (correct ${money(p[2])}). Half mark.</div>`}});
+for(let x=mine.length-1;x>=0;x--)if(mine[x].p)mine.splice(x,1);
+if(q.eq)h+=`<div class="hd">Equivalent accounts accepted: ${q.eq.map(g=>g.join(" or ")).join("; ")}</div>`;
+mine.forEach(m=>{const s=m.join("|"),i=left.indexOf(s);if(i>-1){left.splice(i,1);got++;h+=`<div class="ok">✔ ${m[0]} ${m[1]} ${money(m[2])}</div>`}else h+=`<div class="no">✘ ${m[0]} ${m[1]} ${money(m[2])} – wrong account, side or amount</div>`});
+if(left.length){h+=`<div class="hd">Missing entries</div>`;left.forEach(s=>{const p=s.split("|");h+=`<div class="no">${p[0]} ${p[1]} ${money(p[2])}</div>`})}
+h+=`<div class="sol"><b>Complete solution</b><ol>${q.st.map(s=>`<li>${s}</li>`).join("")}</ol><div class="hd">Model answer</div>${q.e.map(x=>`${x[0]} ${x[1]} ${money(x[2])}`).join("<br>")}</div>`}
+else if(q.k=="t"){const r=tGrade(q,qi);got+=r[0];tot+=r[1];h+=r[2]}else if(q.k=="m"){q.items.forEach((it,i)=>{tot++;const v=$("n"+qi+"_"+i).value,good=v===it.a;if(good)got++;h+=`<div class="${good?'ok':'no'}">${good?'✔':'✘'} ${it.l}<br>Your answer: ${v||"blank"} ${good?"":`| Correct: <b>${it.a}</b>`}</div><div class="sol"><ol>${it.st.map(s=>`<li>${s}</li>`).join("")}</ol></div>`})}else{q.items.forEach((it,i)=>{tot++;const raw=$("n"+qi+"_"+i).value,v=num(raw),good=raw!==""&&Math.abs(v-it.a)<.5;if(good)got++;
+h+=`<div class="${good?'ok':'no'}">${good?'✔':'✘'} ${it.l}<br>Your answer: ${raw===""?"blank":money(v)} ${good?"":`| Correct: <b>${money(it.a)}</b>`}</div><div class="sol"><ol>${it.st.map(s=>`<li>${s}</li>`).join("")}</ol></div>`})}
+h+=`</div>`});
+h+=`<div class="card"><button class="b g" onclick="finish(${got},${tot})">Close and return to lesson</button></div>`;
+att.done=true;$("lockin").innerHTML=h;$("sc").textContent=`Score: ${got} / ${tot} (${Math.round(got/tot*100)}%)`;$("lock").scrollTop=0;att.res=got+" / "+tot;saveP(att.L.id,got,tot,viol,Math.floor((Date.now()-T0)/1000))}
+function finish(){tries[att.L.id]=att.res;att=null;leave()}
+ribbon();home();
+</script></body></html>
